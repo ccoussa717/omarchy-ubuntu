@@ -33,7 +33,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   curl dbus-user-session ddcutil eza fastfetch fcitx5 fcitx5-frontend-gtk3 \
   fcitx5-frontend-gtk4 fcitx5-frontend-qt6 fd-find ffmpeg ffmpegthumbnailer \
   fontconfig fonts-font-awesome fonts-jetbrains-mono fonts-liberation fonts-noto-color-emoji \
-  fonts-noto-core foot fzf ghostty git gnome-disk-utility gnome-keyring \
+  fonts-noto-core foot fzf gawk ghostty git gnome-disk-utility gnome-keyring \
   gnome-themes-extra grim gum gvfs-backends hicolor-icon-theme imagemagick \
   inotify-tools inxi jq lazygit less libcanberra0 libdeflate0 libdisplay-info3 \
   libeis1 libepoxy0 libgl1 libgl1-mesa-dri libgles2 libiniparser4 libjemalloc2 \
@@ -45,7 +45,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   libqt6waylandclient6 libqt6widgets6 libre2-11 libsdbus-c++2 libseat1 \
   libsecret-1-0 libsource-highlight4t64 libspng0 libtomlplusplus3t64 \
   libvulkan1 libwayland-client0 libwayland-egl1 libwayland-server0 libwebp7 \
-  libxcb-composite0 libxcb-errors0 libxcb-res0 libxkbcommon-x11-0 libxkbcommon0 libzip5 mesa-vulkan-drivers \
+  libxcb-composite0 libxcb-errors0 libxcb-res0 libxkbcommon-tools libxkbcommon-x11-0 libxkbcommon0 libzip5 mesa-vulkan-drivers \
   neovim pamixer pipewire pipewire-alsa pipewire-pulse plocate polkitd \
   power-profiles-daemon python-is-python3 python3 python3-gi qml6-module-qt-labs-folderlistmodel \
   qml6-module-qt-labs-platform qml6-module-qt5compat-graphicaleffects \
