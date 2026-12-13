@@ -3,6 +3,11 @@
 # omarchy:summary=Guide through enabling, checking, or disabling UEFI Secure Boot
 # omarchy:requires-sudo=true
 
+if ! command -v pacman &>/dev/null && command -v dpkg-query &>/dev/null; then
+  echo "Omarchy Ubuntu: skipping Arch-only boot/pacman operation (Ubuntu manages bootloaders and disk encryption is never enabled by default)."
+  exit 0
+fi
+
 set -euo pipefail
 
 TEST_ROOT=""

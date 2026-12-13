@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 
 .claude/
+
+# Omarchy Ubuntu build caches and artifacts (publish via GitHub Releases)
+packaging/ubuntu/cache/
+packaging/ubuntu/out/

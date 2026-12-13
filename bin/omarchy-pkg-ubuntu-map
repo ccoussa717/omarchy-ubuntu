@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# omarchy:summary=Map Arch/Omarchy package names to Ubuntu/Debian apt package names.
+# omarchy:args=<packages...>
+# omarchy:hidden=true
+
+map_file="${OMARCHY_PATH:-/usr/share/omarchy}/packaging/ubuntu/pkg-map.tsv"
+
+if [[ ! -r "$map_file" ]]; then
+  printf "%s\n" "$@"
+  exit 0
+fi
+
+awk -F"\t" -v OFS="\n" "
+  NR == FNR {
+    if (\$0 !~ /^#/ && NF >= 2) map[\$1] = \$2
+    next
+  }
+  {
+    pkg = \$0
+    sub(/[<>=].*/, \"\", pkg)
+    if (pkg in map) {
+      if (map[pkg] == \"SKIP\") next
+      n = split(map[pkg], arr, \" \")
+      for (i = 1; i <= n; i++) if (arr[i] != \"\") print arr[i]
+    } else if (pkg != \"\") {
+      print pkg
+    }
+  }
+" "$map_file" <(printf "%s\n" "$@")

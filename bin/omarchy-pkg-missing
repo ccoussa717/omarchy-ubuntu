@@ -1,7 +1,17 @@
 #!/bin/bash
 
-# omarchy:summary=Returns true if any of the named packages are missing from the system (or false if they're all there).
+# omarchy:summary=Returns true if any of the named packages are missing from the system (or false if they are all there).
 # omarchy:args=<packages...>
+
+if ! command -v pacman &>/dev/null && command -v dpkg-query &>/dev/null; then
+  (( $# == 0 )) && exit 1
+  for pkg in "$@"; do
+    if ! omarchy-pkg-present "$pkg"; then
+      exit 0
+    fi
+  done
+  exit 1
+fi
 
 for pkg in "$@"; do
   if ! pacman -Q -- "$pkg" &>/dev/null; then

@@ -1,0 +1,26 @@
+diff --git a/src/core/scan.cpp b/src/core/scan.cpp
+index 9f33302..5a7f6c1 100644
+--- a/src/core/scan.cpp
++++ b/src/core/scan.cpp
+@@ -159,6 +159,8 @@ bool QmlScanner::scanQmlFile(const QString& path, bool& singleton, bool& interna
+ 		if (!sourceMasked && inHeader) {
+ 			if (!singleton && line == "pragma Singleton") {
+ 				singleton = true;
++			} else if (line == "//@ pragma OmarchyLoadPatch") {
++				// No-op on Qt 6.10 (only needed on Qt 6.12+ to avoid QtQuick.Color shadowing).
+ 			} else if (line.startsWith("import")) {
+ 				// we don't care about "import qs" as we always load the root folder
+ 				if (auto importCursor = line.indexOf(" qs."); importCursor != -1) {
+diff --git a/src/launch/launch.cpp b/src/launch/launch.cpp
+index 1edd60c..f2542ae 100644
+--- a/src/launch/launch.cpp
++++ b/src/launch/launch.cpp
+@@ -124,6 +124,8 @@ int launch(const LaunchArgs& args, char** argv) {
+ 				pragmas.stateDir = pragma.sliced(9).trimmed();
+ 			} else if (pragma.startsWith("CacheDir ")) {
+ 				pragmas.cacheDir = pragma.sliced(9).trimmed();
++			} else if (pragma == "OmarchyLoadPatch") {
++				// Accepted no-op on Qt 6.10.
+ 			} else {
+ 				qWarning() << "Unrecognized pragma" << pragma;
+ 			}

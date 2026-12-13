@@ -1,8 +1,26 @@
 #!/bin/bash
 
-# omarchy:summary=Remove all the named packages from the system if they're installed (otherwise ignore).
+# omarchy:summary=Remove all the named packages from the system if they are installed (otherwise ignore).
 # omarchy:args=<packages...>
 # omarchy:requires-sudo=true
+
+if ! command -v pacman &>/dev/null && command -v apt-get &>/dev/null; then
+  mapfile -t mapped < <(omarchy-pkg-ubuntu-map "$@" | awk "!seen[\$0]++")
+  installed=()
+  for pkg in "${mapped[@]}"; do
+    [[ -n $pkg ]] || continue
+    status=$(dpkg-query -W -f='${Status}\n' -- "$pkg" 2>/dev/null || true)
+    [[ $status == "install ok installed" ]] && installed+=("$pkg")
+  done
+  if (( ${#installed[@]} > 0 )); then
+    if (( EUID == 0 )); then
+      DEBIAN_FRONTEND=noninteractive apt-get remove -y "${installed[@]}"
+    else
+      sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y "${installed[@]}"
+    fi
+  fi
+  exit 0
+fi
 
 installed=()
 declare -A installed_exact=()

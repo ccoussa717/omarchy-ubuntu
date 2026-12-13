@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+export PATH="$OMARCHY_PATH/bin:/usr/local/bin:$PATH"
+export XDG_CURRENT_DESKTOP="Hyprland"
+export XDG_SESSION_DESKTOP="Hyprland"
+export XDG_SESSION_TYPE="wayland"
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME="qtengine"
+
+# Pick config path without clobbering another Hyprland desktop (e.g., Noctalia using hyprland.conf)
+HYPR_CFG="$HOME/.config/hypr/hyprland.lua"
+if [[ -f "$HOME/.config/hypr/hyprland.conf" && ! -f "$HYPR_CFG" ]]; then
+  HYPR_CFG="$HOME/.config/omarchy-hypr/hyprland.lua"
+  mkdir -p "$HOME/.config/omarchy-hypr" "$HOME/.config/hypr"
+  if [[ ! -f "$HYPR_CFG" ]]; then
+    cp -a "$OMARCHY_PATH/config/hypr/hyprland.lua" "$HYPR_CFG"
+  fi
+  # Ensure Lua override modules exist in ~/.config/hypr/ (never clashes with *.conf)
+  for f in "$OMARCHY_PATH"/config/hypr/*.lua; do
+    base="$(basename "$f")"
+    [[ "$base" == "hyprland.lua" ]] && continue
+    [[ -f "$HOME/.config/hypr/$base" ]] || cp -a "$f" "$HOME/.config/hypr/$base"
+  done
+elif [[ ! -f "$HYPR_CFG" ]]; then
+  mkdir -p "$HOME/.config/hypr"
+  cp -a --update=none "$OMARCHY_PATH/config/hypr/." "$HOME/.config/hypr/"
+fi
+
+# Ensure user has an initial Omarchy theme applied before shell startup
+if [[ ! -e "$HOME/.config/omarchy/current/theme" ]]; then
+  mkdir -p "$HOME/.config/omarchy/current"
+  "$OMARCHY_PATH/bin/omarchy-theme-set" "tokyo-night" 2>/dev/null || true
+fi
+
+# Start Hyprland with explicit Lua config so side-by-side sessions coexist cleanly
+exec systemd-cat --identifier=omarchy-session /usr/bin/Hyprland --config "$HYPR_CFG"

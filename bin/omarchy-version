@@ -17,6 +17,16 @@ if [[ $omarchy_path != "/usr/share/omarchy" ]]; then
   exit 0
 fi
 
+if ! command -v pacman &>/dev/null; then
+  if [[ -r "$omarchy_path/VERSION" ]]; then
+    cat "$omarchy_path/VERSION"
+    exit 0
+  fi
+  hash=$(git -C "$omarchy_path" rev-parse --short HEAD 2>/dev/null || true)
+  echo "4.6.1-ubuntu${hash:+ ($hash)}"
+  exit 0
+fi
+
 # The edge channel installs omarchy-dev instead of omarchy, so check both.
 for package in omarchy-dev omarchy; do
   version=$(pacman -Q "$package" 2>/dev/null | awk '{ print $2 }')

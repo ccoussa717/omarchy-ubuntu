@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Omarchy
+Comment=Omarchy Quattro (Hyprland + Quickshell) on Ubuntu
+Exec=/usr/local/bin/omarchy-session
+Type=Application
+DesktopNames=Hyprland

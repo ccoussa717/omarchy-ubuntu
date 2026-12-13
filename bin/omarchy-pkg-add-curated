@@ -4,6 +4,10 @@
 # omarchy:args=<packages...>
 # omarchy:hidden=true
 
+if ! command -v pacman &>/dev/null && command -v apt-get &>/dev/null; then
+  exec omarchy-pkg-add "$@"
+fi
+
 # The coding agents, the Install > CLI tools, gh, and the AI desktop apps are
 # packages from Omarchy's own signed repository, picked from a menu by name, so
 # installing one asks for no password at the machine. Each has a polkit action

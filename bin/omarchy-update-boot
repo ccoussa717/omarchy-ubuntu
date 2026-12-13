@@ -10,6 +10,11 @@
 # registers no boot package, x86 included, and the platform's own entrypoint
 # says what failed.
 
+if ! command -v pacman &>/dev/null && command -v dpkg-query &>/dev/null; then
+  echo "Omarchy Ubuntu: skipping Arch-only boot/pacman operation (Ubuntu manages bootloaders and disk encryption is never enabled by default)."
+  exit 0
+fi
+
 set -e
 
 if (( $# )); then
