@@ -59,7 +59,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs xdg-utils yt-dlp \
   zbar-tools zoxide
 
-echo "==> [2/6] Installing Omarchy Quattro .deb packages (Hyprland 0.57.2, Quickshell, hype, monologue, disktree, apps, themes)..."
+echo "==> [2/6] Installing Omarchy Quattro .deb packages (Hyprland 0.57.2, Quickshell, folio, hype, monologue, disktree, apps, themes)..."
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "$DEB_DIR"/*.deb
 sudo ldconfig
 
@@ -139,7 +139,7 @@ sudo -u "$TARGET_USER" bash -c "
 echo "==> [6/6] Verifying installation & remote SSH safety..."
 hyprland --version | head -n 2
 quickshell --version || true
-for app in hype monologue disktree omawrite omaview omacalc omasnap owed ttfx omarchy-local-ai; do
+for app in folio hype monologue disktree omawrite omaview omacalc omasnap owed ttfx omarchy-local-ai; do
   command -v "$app" >/dev/null && echo "  OK: $app -> $(command -v "$app")" || echo "  MISSING: $app"
 done
 systemctl is-active ssh >/dev/null 2>&1 || systemctl is-active sshd >/dev/null 2>&1 && echo "  OK: SSH daemon active and untouched"

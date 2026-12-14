@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     liblcms2-dev libcanberra-dev libei-dev liblua5.4-dev libmuparser-dev \
     libre2-dev libreadline-dev libsdbus-c++-dev libtomlplusplus-dev uuid-dev \
     libglaze-dev glslang-dev spirv-tools libvulkan-dev vulkan-utility-libraries-dev \
-    libmagic-dev libzip-dev librsvg2-dev libjpeg-turbo8-dev libwebp-dev libjxl-dev \
+    libmagic-dev libzip-dev libarchive-dev librsvg2-dev libjpeg-turbo8-dev libwebp-dev libjxl-dev \
     libpugixml-dev libspng-dev libiniparser-dev libliftoff-dev \
     # Qt 6 & Quickshell + Omarchy Qt app build dependencies
     qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev \

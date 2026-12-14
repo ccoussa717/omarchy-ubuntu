@@ -411,14 +411,52 @@ build_theme_media "omarchy-themes-loops" "2026.11.30" "loops" "Live background l
 
 
 # ---------------------------------------------------------------------------
+# folio 0.8.7 (Omarchy native Qt6 file manager & FileChooser portal)
+# ---------------------------------------------------------------------------
+build_folio() {
+  local name="folio"
+  local ver="0.8.7"
+  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
+  if [[ -f "$deb_file" ]]; then
+    echo "==> Skipping $name ($deb_ver) - already built"
+    return 0
+  fi
+  echo "==> Building $name $ver (Qt6)"
+  local tarfile="$CACHE_DIR/${name}-${ver}.tar.gz"
+  fetch_tarball "https://github.com/omacom/folio/archive/refs/tags/v${ver}.tar.gz" "$tarfile"
+  local work="$BUILD_ROOT/$name"
+  rm -rf "$work"
+  mkdir -p "$work/src" "$work/stage"
+  tar -xf "$tarfile" -C "$work/src" --strip-components=1
+
+  cmake -S "$work/src" -B "$work/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_TESTING=OFF
+  cmake --build "$work/build" -j "$JOBS"
+  DESTDIR="$work/stage" cmake --install "$work/build"
+  # Folio refuses to load plugins if directories or scripts are group/world writable.
+  chmod -R go-w "$work/stage/usr/share/folio"
+
+  make_deb "$name" "$deb_ver" "$ARCH" "$work/stage" "$OUT_DIR" \
+    "Files: Omarchy file manager, quiet, keyboard-first and following the theme" \
+    "hicolor-icon-theme, libarchive13t64, libfontconfig1, libglib2.0-0t64, libqt6concurrent6, libqt6core6t64, libqt6dbus6, libqt6gui6, libqt6multimedia6, libqt6network6, libqt6qml6, libqt6quick6, libqt6quickcontrols2-6, libqt6svg6, libqt6waylandclient6, libwayland-client0, qml6-module-qtcore, qml6-module-qtmultimedia, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-effects, qml6-module-qtquick-layouts, qml6-module-qtquick-pdf, qml6-module-qtquick-shapes, qml6-module-qtquick-window, qt6-image-formats-plugins, xdg-utils, zlib1g" \
+    "" "" "" 0
+  rm -rf "$work"
+}
+build_folio
+
+# ---------------------------------------------------------------------------
 # ttf-jetbrains-mono-nerd-basic 3.5.1 (Nerd Font glyphs for bar, menu & OSD)
 # ---------------------------------------------------------------------------
 build_jetbrains_nerd_font() {
   local name="ttf-jetbrains-mono-nerd-basic"
   local ver="3.5.1"
   local deb_ver="${ver}-2ubuntu1~omarchy1"
-  if deb_exists "$name" "$deb_ver" "all"; then
-    echo "==> Skipping $name ($deb_ver already built)"
+  local deb_file="$OUT_DIR/${name}_${deb_ver}_all.deb"
+  if [[ -f "$deb_file" ]]; then
+    echo "==> Skipping $name ($deb_ver) - already built"
     return 0
   fi
   echo "==> Packaging $name $ver"

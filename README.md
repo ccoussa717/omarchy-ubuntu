@@ -2,7 +2,7 @@
 
 > **A true 1:1 open-source port of [Omarchy Quattro](https://github.com/omacom/omarchy) (`v4.6.1`) to Ubuntu 26.04 LTS — not a theme skin or partial clone.**
 
-This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland `0.57.2` (Lua)**, **Aquamarine `0.16.0`**, **Quickshell `0.3.2`**, the **3D Theme Carousel** (all 24 themes with stills, intros, and live loops), top menu bar, dock, AI-native workflows, the full `omarchy` CLI (ported to `apt`/`dpkg`), and Omarchy's native companion apps (`hype`, `monologue`, `disktree`, `omawrite`, `omaview`, `omacalc`, `omasnap`, and more) — directly to **Ubuntu 26.04 LTS** as **31 prebuilt `.deb` packages**.
+This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland `0.57.2` (Lua)**, **Aquamarine `0.16.0`**, **Quickshell `0.3.2`**, the **3D Theme Carousel** (all 24 themes with stills, intros, and live loops), top menu bar, dock, AI-native workflows, the full `omarchy` CLI (ported to `apt`/`dpkg`), and Omarchy's native companion apps (`folio`, `hype`, `monologue`, `disktree`, `omawrite`, `omaview`, `omacalc`, `omasnap`, and more) — directly to **Ubuntu 26.04 LTS** as **32 prebuilt `.deb` packages**.
 
 ---
 
@@ -21,7 +21,7 @@ This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland
 ## Quick Install (Ubuntu 26.04 LTS, `amd64`)
 
 ### Option 1 — One-Line `curl` Installer (Fastest)
-Clones this repository to `~/.local/share/omarchy-ubuntu`, automatically downloads the 31 prebuilt `.deb` packages from [GitHub Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu), installs everything cleanly, and registers **Omarchy** as a Wayland login session:
+Clones this repository to `~/.local/share/omarchy-ubuntu`, automatically downloads the 32 prebuilt `.deb` packages from [GitHub Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu), installs everything cleanly, and registers **Omarchy** as a Wayland login session:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ccoussa717/omarchy-ubuntu/ubuntu/install/ubuntu/boot.sh | bash
@@ -38,7 +38,7 @@ cd omarchy-ubuntu
 If `packaging/ubuntu/out/` does not already contain `.deb` files, `./install/ubuntu/install.sh` automatically fetches `omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz` from the matching GitHub Release.
 
 ### Option 3 — Download the Prebuilt `.deb` Bundle Directly
-Want to inspect or mirror the 31 `.deb` packages yourself? Download them from the [v4.6.1-ubuntu Release](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu):
+Want to inspect or mirror the 32 `.deb` packages yourself? Download them from the [v4.6.1-ubuntu Release](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu):
 
 ```bash
 mkdir -p packaging/ubuntu/out
@@ -100,6 +100,7 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 ### Native Companion Apps, Fonts & Themes (16 `.deb`s)
 | Package | Version | Purpose |
 | :--- | :--- | :--- |
+| **`folio`** | `0.8.7` | Omarchy native Qt6 file manager & FileChooser portal (`Super + Shift + F`) |
 | **`hype`** | `0.7.1` | Markdown-native slide deck builder & presenter (`hype open`) |
 | **`monologue`** | `0.4.1` | Native webcam & audio recorder |
 | **`disktree`** | `0.11.0` | Fast visual disk-usage treemap utility |
