@@ -64,7 +64,7 @@ fi
 # agent the user's own mise config asks for. An account dispatcher isn't the CLI
 # itself, this home's or not.
 installed() {
-  type -aP "$agent" | grep -vFm1 /omarchy/agent-accounts/bin/
+  PATH="$PATH:$HOME/.local/bin:$HOME/.opencode/bin" type -aP "$agent" | grep -vFm1 /omarchy/agent-accounts/bin/
 }
 
 if location=$(installed); then
@@ -79,10 +79,56 @@ elif [[ $mode == "check" ]]; then
   exit 1
 fi
 
+
+ubuntu_install_ai_cli() {
+  local agent="$1"
+  local arch
+  case "$(uname -m)" in
+    x86_64) arch="x64" ;;
+    aarch64|arm64) arch="arm64" ;;
+    *) echo "Unsupported architecture: $(uname -m)" >&2; return 1 ;;
+  esac
+  mkdir -p "$HOME/.local/bin"
+  export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
+  case "$agent" in
+    agy)
+      local tmp
+      tmp=$(mktemp -d)
+      curl -fsSL "https://github.com/google-antigravity/antigravity-cli/releases/latest/download/agy_cli_linux_${arch}.tar.gz"         | tar -xz -C "$tmp"
+      install -m 0755 "$tmp/antigravity" "$HOME/.local/bin/agy"
+      rm -rf "$tmp"
+      ;;
+    claude)
+      curl -fsSL https://claude.ai/install.sh | bash
+      ;;
+    opencode)
+      curl -fsSL https://opencode.ai/install | bash
+      ;;
+    cursor-agent)
+      curl -fsSL https://cursor.com/install | bash
+      ;;
+    codex)
+      command -v npm >/dev/null 2>&1 || { echo "Install Node.js/npm to install codex" >&2; return 1; }
+      npm install -g @openai/codex
+      ;;
+    pi)
+      command -v npm >/dev/null 2>&1 || { echo "Install Node.js/npm to install pi" >&2; return 1; }
+      npm install -g @mariozechner/pi-coding-agent
+      ;;
+    *)
+      omarchy-pkg-add-curated "$package"
+      ;;
+  esac
+}
+
 # Every agent is one of Omarchy's curated apps, so installing it asks for no
 # password at the machine. pkexec's 126, a prompt dismissed where one is shown,
 # is passed on as is.
-omarchy-pkg-add-curated "$package" || exit
+if ! command -v pacman &>/dev/null && command -v apt-get &>/dev/null; then
+  ubuntu_install_ai_cli "$agent" || exit 1
+else
+  omarchy-pkg-add-curated "$package" || exit
+fi
 installed >/dev/null || exit 1
 
 # An installed agent gets its account dispatcher, herdr's hooks, a launcher of

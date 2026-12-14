@@ -43,7 +43,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   libpolkit-gobject-1-0 libpugixml1v5 libpulse0 libqt6concurrent6 libqt6core6t64 libqt6printsupport6 libqt6gui6 \
   libqt6multimedia6 libqt6qml6 libqt6quick6 libqt6quickcontrols2-6 libqt6svg6 \
   libqt6waylandclient6 libqt6widgets6 libre2-11 libsdbus-c++2 libseat1 \
-  libsecret-1-0 libsource-highlight4t64 libspng0 libtomlplusplus3t64 \
+  libsecret-1-0 libsecret-tools libsource-highlight4t64 libspng0 libtomlplusplus3t64 \
   libvulkan1 libwayland-client0 libwayland-egl1 libwayland-server0 libwebp7 \
   libxcb-composite0 libxcb-errors0 libxcb-res0 libxkbcommon-tools libxkbcommon-x11-0 libxkbcommon0 libzip5 mesa-vulkan-drivers \
   neovim pamixer pipewire pipewire-alsa pipewire-pulse plocate polkitd \

@@ -2,7 +2,8 @@
 set -euo pipefail
 
 export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
-export PATH="$OMARCHY_PATH/bin:/usr/local/bin:$PATH"
+[ -r "$OMARCHY_PATH/default/bash/env-bootstrap" ] && . "$OMARCHY_PATH/default/bash/env-bootstrap"
+export PATH="$OMARCHY_PATH/bin:/usr/local/bin:$PATH:$HOME/.local/bin"
 export XDG_CURRENT_DESKTOP="Hyprland"
 export XDG_SESSION_DESKTOP="Hyprland"
 export XDG_SESSION_TYPE="wayland"
