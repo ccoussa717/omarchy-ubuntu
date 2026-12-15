@@ -54,7 +54,7 @@ fi
 cd "$INSTALL_DIR"
 
 if [[ "${OMARCHY_UBUNTU_BUILD_FROM_SOURCE:-0}" == "1" ]]; then
-  echo "==> Building all 31 .deb packages from source via Docker..."
+  echo "==> Building all 32 .deb packages from source via Docker..."
   ./packaging/ubuntu/scripts/build-all.sh
 fi
 

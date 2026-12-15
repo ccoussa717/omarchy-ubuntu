@@ -19,7 +19,7 @@ if [[ "${1:-}" == "--purge-packages" ]]; then
     omarchy-hyprland-titlebars hyprland aquamarine hyprutils hyprgraphics \
     hyprlang hyprcursor hyprwire hyprtoolkit hyprland-protocols hyprwayland-scanner \
     xdg-desktop-portal-hyprland hyprpicker hyprsunset quickshell \
-    hype monologue disktree omawrite omaview omacalc omasnap owe qtengine \
+    folio hype monologue disktree omawrite omaview omacalc omasnap owe qtengine \
     ttfx omarchy-screensaver omarchy-local-ai ttf-jetbrains-mono-nerd-basic \
     omarchy-themes-backgrounds omarchy-themes-intros omarchy-themes-loops || true
 fi

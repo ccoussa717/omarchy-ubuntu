@@ -13,6 +13,14 @@ DEB_DIR="${OMARCHY_DEB_DIR:-$REPO_ROOT/packaging/ubuntu/out}"
 TARGET_USER="${SUDO_USER:-$USER}"
 TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
 
+RELEASE_REPO="${OMARCHY_RELEASE_REPO:-https://github.com/ccoussa717/omarchy-ubuntu}"
+DEFAULT_RELEASE_TAG="v4.6.1-ubuntu"
+DEFAULT_RELEASE_ASSET="omarchy-ubuntu-debs-${DEFAULT_RELEASE_TAG}-amd64.tar.gz"
+DEFAULT_RELEASE_SHA256="a55ef1f720fa8316761f3b3c290a0fe465d610c2adc1bf70f0334f117a9cc84b"
+RELEASE_TAG="${OMARCHY_RELEASE_TAG:-$DEFAULT_RELEASE_TAG}"
+RELEASE_ASSET="${OMARCHY_RELEASE_ASSET:-omarchy-ubuntu-debs-${RELEASE_TAG}-amd64.tar.gz}"
+RELEASE_SHA256="${OMARCHY_RELEASE_SHA256:-}"
+
 if [[ -r /etc/os-release ]]; then
   source /etc/os-release
   if [[ "${ID:-}" != "ubuntu" || "${VERSION_ID:-}" != "26.04" ]]; then
@@ -20,10 +28,69 @@ if [[ -r /etc/os-release ]]; then
   fi
 fi
 
+fetch_prebuilt_debs() {
+  local arch
+  arch="$(dpkg --print-architecture 2>/dev/null || uname -m)"
+  if [[ "$arch" != "amd64" && "$arch" != "x86_64" ]]; then
+    echo "Error: Prebuilt release packages target amd64 (detected: $arch)." >&2
+    echo "Build from source instead: ./packaging/ubuntu/scripts/build-all.sh" >&2
+    exit 1
+  fi
+
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "==> Installing curl and ca-certificates to fetch prebuilt release packages..."
+    sudo apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates
+  fi
+
+  local archive_url sums_url archive_path expected_sha
+  _OMARCHY_TMP_DIR="$(mktemp -d)"
+  trap 'rm -rf "${_OMARCHY_TMP_DIR:-}"' EXIT
+  local tmp_dir="$_OMARCHY_TMP_DIR"
+
+  archive_url="${RELEASE_REPO%/}/releases/download/${RELEASE_TAG}/${RELEASE_ASSET}"
+  archive_path="$tmp_dir/$RELEASE_ASSET"
+
+  echo "==> Downloading prebuilt .deb bundle ($RELEASE_ASSET)..."
+  curl -fL --retry 3 --retry-delay 2 "$archive_url" -o "$archive_path"
+
+  if [[ -n "$RELEASE_SHA256" ]]; then
+    expected_sha="$RELEASE_SHA256"
+  elif [[ "$RELEASE_TAG" == "$DEFAULT_RELEASE_TAG" && "$RELEASE_ASSET" == "$DEFAULT_RELEASE_ASSET" ]]; then
+    expected_sha="$DEFAULT_RELEASE_SHA256"
+  else
+    sums_url="${RELEASE_REPO%/}/releases/download/${RELEASE_TAG}/SHA256SUMS.txt"
+    echo "==> Fetching SHA256SUMS.txt for $RELEASE_TAG..."
+    curl -fsSL --retry 3 --retry-delay 2 "$sums_url" -o "$tmp_dir/SHA256SUMS.txt"
+    expected_sha="$(awk -v f="$RELEASE_ASSET" '$2 == f { print $1; exit }' "$tmp_dir/SHA256SUMS.txt")"
+    if [[ -z "$expected_sha" ]]; then
+      echo "Error: Could not find SHA256 entry for $RELEASE_ASSET in $sums_url" >&2
+      exit 1
+    fi
+  fi
+
+  echo "==> Verifying SHA256 digest of $RELEASE_ASSET..."
+  printf '%s  %s\n' "$expected_sha" "$archive_path" | sha256sum -c -
+
+  mkdir -p "$DEB_DIR"
+  echo "==> Extracting prebuilt .deb packages into $DEB_DIR..."
+  tar -xzf "$archive_path" -C "$DEB_DIR"
+  rm -rf "$tmp_dir"
+  _OMARCHY_TMP_DIR=""
+
+  if ! compgen -G "$DEB_DIR/*.deb" >/dev/null; then
+    echo "Error: Archive extracted without any .deb files in $DEB_DIR" >&2
+    exit 1
+  fi
+}
+
 if [[ ! -d "$DEB_DIR" ]] || ! compgen -G "$DEB_DIR/*.deb" >/dev/null; then
-  echo "Error: No .deb packages found in $DEB_DIR" >&2
-  echo "Build them first with packaging/ubuntu/scripts/build-*.sh" >&2
-  exit 1
+  if [[ "${OMARCHY_NO_DOWNLOAD:-0}" == "1" ]]; then
+    echo "Error: No .deb packages found in $DEB_DIR (OMARCHY_NO_DOWNLOAD=1)" >&2
+    echo "Build them first with ./packaging/ubuntu/scripts/build-all.sh" >&2
+    exit 1
+  fi
+  fetch_prebuilt_debs
 fi
 
 echo "==> [1/6] Installing Ubuntu 26.04 runtime packages via apt..."
@@ -142,7 +209,9 @@ quickshell --version || true
 for app in folio hype monologue disktree omawrite omaview omacalc omasnap owed ttfx omarchy-local-ai; do
   command -v "$app" >/dev/null && echo "  OK: $app -> $(command -v "$app")" || echo "  MISSING: $app"
 done
-systemctl is-active ssh >/dev/null 2>&1 || systemctl is-active sshd >/dev/null 2>&1 && echo "  OK: SSH daemon active and untouched"
+if systemctl is-active --quiet ssh 2>/dev/null || systemctl is-active --quiet sshd 2>/dev/null; then
+  echo "  OK: SSH daemon active and untouched"
+fi
 
 echo ""
 echo "Omarchy Quattro (v4.6.1) for Ubuntu 26.04 LTS installed cleanly!"

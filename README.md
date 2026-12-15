@@ -35,24 +35,27 @@ git clone --depth=1 --branch ubuntu https://github.com/ccoussa717/omarchy-ubuntu
 cd omarchy-ubuntu
 ./install/ubuntu/install.sh
 ```
-If `packaging/ubuntu/out/` does not already contain `.deb` files, `./install/ubuntu/install.sh` automatically fetches `omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz` from the matching GitHub Release.
+If `packaging/ubuntu/out/` does not already contain `.deb` files, `./install/ubuntu/install.sh` automatically downloads `omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz` from the [v4.6.1-ubuntu Release](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu), verifies its SHA256 digest before extracting, and stages all 32 `.deb` packages into `packaging/ubuntu/out/`.
 
-### Option 3 — Download the Prebuilt `.deb` Bundle Directly
-Want to inspect or mirror the 32 `.deb` packages yourself? Download them from the [v4.6.1-ubuntu Release](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu):
+### Option 3 — Download & Verify the Prebuilt `.deb` Bundle Manually
+Want to inspect, verify, or mirror the 32 `.deb` packages before installing? Download them from the [v4.6.1-ubuntu Release](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu):
 
 ```bash
-mkdir -p packaging/ubuntu/out
-curl -fL https://github.com/ccoussa717/omarchy-ubuntu/releases/download/v4.6.1-ubuntu/omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz \
-  | tar -xz -C packaging/ubuntu/out
+git clone --depth=1 --branch ubuntu https://github.com/ccoussa717/omarchy-ubuntu.git
+cd omarchy-ubuntu
 
-# Optional: verify SHA256 checksums
+curl -fLO https://github.com/ccoussa717/omarchy-ubuntu/releases/download/v4.6.1-ubuntu/omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz
 curl -fLO https://github.com/ccoussa717/omarchy-ubuntu/releases/download/v4.6.1-ubuntu/SHA256SUMS.txt
-(cd packaging/ubuntu/out && sha256sum -c ../../SHA256SUMS.txt)
+grep -F "omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz" SHA256SUMS.txt | sha256sum -c -
+
+mkdir -p packaging/ubuntu/out
+tar -xzf omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz -C packaging/ubuntu/out
+(cd packaging/ubuntu/out && grep "\.deb$" ../../../SHA256SUMS.txt | sha256sum -c -)
 
 ./install/ubuntu/install.sh
 ```
 
-### Option 4 — Build All 31 `.deb` Packages From Source (Reproducible Docker Pipeline)
+### Option 4 — Build All 32 `.deb` Packages From Source (Reproducible Docker Pipeline)
 Every package can be compiled from scratch inside an Ubuntu 26.04 Docker container:
 
 ```bash
@@ -85,7 +88,7 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 
 ---
 
-## What's Included (31 Prebuilt `.deb` Packages)
+## What's Included (32 Prebuilt `.deb` Packages)
 
 ### Core Quattro Wayland & Shell Stack (15 `.deb`s)
 | Package | Version | Notes |
@@ -97,7 +100,7 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 | `xdg-desktop-portal-hyprland` | `1.5.0` | Screenshare & portal backend matched to Hyprland `0.57.2` |
 | `hyprtoolkit`, `hyprpicker`, `hyprsunset`, `hyprutils`, `hyprgraphics`, `hyprlang`, `hyprcursor`, `hyprwire`, `hyprland-protocols`, `hyprwayland-scanner` | Quattro `v4.6.1` | Full matched Hyprland ecosystem libraries & tools |
 
-### Native Companion Apps, Fonts & Themes (16 `.deb`s)
+### Native Companion Apps, Fonts & Themes (17 `.deb`s)
 | Package | Version | Purpose |
 | :--- | :--- | :--- |
 | **`folio`** | `0.8.7` | Omarchy native Qt6 file manager & FileChooser portal (`Super + Shift + F`) |
@@ -136,7 +139,7 @@ Remove the Omarchy Wayland session, fonts, and `/usr/share/omarchy` (leaves GNOM
 ./install/ubuntu/uninstall.sh
 ```
 
-To also uninstall all 31 Omarchy `.deb` packages:
+To also uninstall all 32 Omarchy `.deb` packages:
 ```bash
 ./install/ubuntu/uninstall.sh --purge-packages
 ```
