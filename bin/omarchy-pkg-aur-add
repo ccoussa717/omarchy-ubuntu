@@ -3,7 +3,7 @@
 # omarchy:summary=Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
 # omarchy:args=<packages...>
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-get &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v apt-get &>/dev/null; then
   exec omarchy-pkg-add "$@"
 fi
 

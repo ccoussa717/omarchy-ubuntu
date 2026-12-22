@@ -10,6 +10,8 @@ sudo rm -f \
   /usr/share/fontconfig/conf.avail/50-omarchy.conf \
   /usr/share/fonts/omarchy/omarchy.ttf \
   /usr/share/pixmaps/omarchy.png \
+  /etc/pam.d/omarchy-lock-password \
+  /etc/pam.d/omarchy-lock-fingerprint \
   /usr/share/icons/hicolor/256x256/apps/omarchy.png
 if grep -q "Omarchy Ubuntu: pacman-to-apt" /usr/local/bin/pacman 2>/dev/null; then
   sudo rm -f /usr/local/bin/pacman

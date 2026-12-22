@@ -3,6 +3,32 @@
 Omarchy for Ubuntu has its own version numbers. Each entry names the
 [Omarchy release](https://github.com/omacom/omarchy/releases) it is built on.
 
+## 0.1.3 (2026-12-22)
+
+Based on Omarchy 4.6.1. There is no 0.1.2.
+
+**On 0.1.0, or does Update > Omarchy stop at `Unable to locate package dua-cli`?**
+Run the one-line installer from the README once. 0.1.0 cannot update itself.
+
+### Fixed
+
+- Update > Omarchy no longer fails when Arch's own `pacman` is installed, for
+  example to build a package by hand. The port took such a machine for Arch, tried
+  Arch's update, and never offered a new release.
+- **The screen locks.** From the menu, when idle and before sleep, it did nothing.
+  It opens with your Ubuntu password.
+- Log Out in the menu works, and leaves nothing behind that affects other desktops.
+- The first login no longer changes your Desktop, Templates and Public folders,
+  bookmarks, default browser or keyring. It ran a setup meant for a new Arch
+  machine, failed, and tried again at every login. This update puts the three
+  folders back if they were changed.
+- Terminals and `btop` follow the theme, with the older `foot` that Ubuntu has.
+- Changing the theme no longer reports that it was not applied everywhere.
+
+### Changed
+
+- Updates download Omarchy's packages (about 390 MB) only when one of them changed.
+
 ## 0.1.1 (2026-12-22)
 
 Based on Omarchy 4.6.1.

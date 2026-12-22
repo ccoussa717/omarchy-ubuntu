@@ -3,7 +3,7 @@
 # omarchy:summary=Show a fuzzy-finder TUI for picking packages installed on the system to be removed.
 # omarchy:requires-sudo=true
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-mark &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v apt-mark &>/dev/null; then
   fzf_args=(
     --multi
     --preview "dpkg -s {1}"

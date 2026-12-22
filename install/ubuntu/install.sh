@@ -100,7 +100,18 @@ fetch_prebuilt_debs() {
   mv "$unpacked" "$DEB_DIR"
 }
 
-if [[ ! -d "$DEB_DIR" ]] || ! compgen -G "$DEB_DIR/*.deb" >/dev/null; then
+# Most releases change no package, so skip the download when all are installed.
+packages_installed() {
+  local name version build rest
+  while IFS=$'\t' read -r name version build rest; do
+    [[ $name != \#* ]] || continue
+    [[ $(dpkg-query -W -f='${db:Status-Status} ${Version}' "$name" 2>/dev/null) == "installed $version-$build" ]] || return 1
+  done <"$REPO_ROOT/packaging/ubuntu/scripts/packages.tsv"
+}
+
+if [[ -z "${OMARCHY_DEB_DIR:-}" ]] && packages_installed; then
+  DEB_DIR=""
+elif [[ ! -d "$DEB_DIR" ]] || ! compgen -G "$DEB_DIR/*.deb" >/dev/null; then
   if [[ "${OMARCHY_NO_DOWNLOAD:-0}" == "1" ]]; then
     echo "Error: No .deb packages found in $DEB_DIR (OMARCHY_NO_DOWNLOAD=1)" >&2
     echo "Build them first with ./packaging/ubuntu/scripts/build-all.sh" >&2
@@ -172,7 +183,11 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   qml6-module-qtwayland-client-texturesharing qml6-module-qtwayland-compositor
 
 echo "==> [2/6] Installing Omarchy Quattro .deb packages (Hyprland, Quickshell, folio, hype, monologue, disktree, apps, themes)..."
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "$DEB_DIR"/*.deb
+if [[ -n $DEB_DIR ]]; then
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "$DEB_DIR"/*.deb
+else
+  echo "  Already installed at the right versions."
+fi
 sudo ldconfig
 
 echo "==> [3/6] Installing Omarchy system tree to /usr/share/omarchy..."
@@ -180,11 +195,21 @@ sudo mkdir -p /usr/share/omarchy
 for dir in agents applications bin config default docs icons migrations migrations-ubuntu shell; do
   [[ -d "$REPO_ROOT/$dir" ]] && sudo rsync -a --delete "$REPO_ROOT/$dir/" "/usr/share/omarchy/$dir/"
 done
+# Of install/, only what the desktop itself runs.
+for f in install/helpers/{as-root,browser-policy}.sh install/user/first-run/welcome.sh install/ubuntu/first-login.sh; do
+  sudo install -Dm644 "$REPO_ROOT/$f" "/usr/share/omarchy/$f"
+done
 for f in icon.png icon.txt logo.svg logo.txt version VERSION; do
   [[ -f "$REPO_ROOT/$f" ]] && sudo cp -f "$REPO_ROOT/$f" "/usr/share/omarchy/$f"
 done
 # The shell is written for Arch's newer Qt.
 sudo /usr/share/omarchy/bin/omarchy-ubuntu-qml-compat tree /usr/share/omarchy/shell
+# foot before 1.26 knows neither the section the themes put their colors in nor blur,
+# and drops the colors with an error.
+if dpkg --compare-versions "$(dpkg-query -W -f '${Version}' foot)" lt 1.26; then
+  sudo sed -i -e 's/^\[colors-dark\]$/[colors]/' -e '/^blur=/d' /usr/share/omarchy/default/themed/foot.ini.tpl
+  sudo sed -i "/^  glass foot\.ini /,/status=1\$/c\\  glass foot.ini '' || status=1" /usr/share/omarchy/bin/omarchy-theme-set-glass
+fi
 # Merge themes WITHOUT deleting backgrounds/intros/loops provided by omarchy-themes-* .debs
 sudo rsync -a "$REPO_ROOT/themes/" "/usr/share/omarchy/themes/"
 sudo mkdir -p /usr/share/omarchy/packaging/ubuntu
@@ -218,6 +243,9 @@ else
 fi
 sudo install -Dm755 "$REPO_ROOT/install/ubuntu/omarchy-session" /usr/local/bin/omarchy-session
 sudo install -Dm644 "$REPO_ROOT/install/ubuntu/omarchy.desktop" /usr/share/wayland-sessions/omarchy.desktop
+
+# Without this the shell refuses to lock the screen.
+OMARCHY_PATH=/usr/share/omarchy PATH="/usr/share/omarchy/bin:$PATH" OMARCHY_INSTALL_USER="$TARGET_USER" /usr/share/omarchy/bin/omarchy-apply-lock
 
 echo "==> [5/6] Seeding user config for $TARGET_USER (preserving any existing GNOME/Noctalia setup)..."
 sudo -u "$TARGET_USER" bash -c "

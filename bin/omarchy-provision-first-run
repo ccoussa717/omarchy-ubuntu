@@ -36,6 +36,12 @@ while (($#)); do
   esac
 done
 
+# This port shares the home folder with another desktop and has its own first run.
+port_first_run="$OMARCHY_PATH/install/ubuntu/first-login.sh"
+if [[ -x /usr/local/bin/omarchy-session && -f $port_first_run ]]; then
+  exec bash "$port_first_run" "${finalize_user_args[@]}"
+fi
+
 state_dir=~/.local/state/omarchy
 FIRST_RUN_DONE="first-run-user"
 if omarchy-done check "$FIRST_RUN_DONE" && (( force == 0 )); then

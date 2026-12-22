@@ -11,7 +11,7 @@ if [[ ${OMARCHY_PKG_DEFER:-} == "1" && -n ${OMARCHY_PKG_QUEUE_FILE:-} ]]; then
   exit 0
 fi
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-get &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v apt-get &>/dev/null; then
   raw_pkgs=()
   if [[ -n ${OMARCHY_PKG_QUEUE_FILE:-} && -s $OMARCHY_PKG_QUEUE_FILE ]]; then
     while IFS= read -r p; do [[ -n $p ]] && raw_pkgs+=("$p"); done <"$OMARCHY_PKG_QUEUE_FILE"

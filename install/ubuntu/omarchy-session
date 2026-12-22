@@ -35,5 +35,30 @@ if [[ ! -e "$HOME/.config/omarchy/current/theme" ]]; then
   "$OMARCHY_PATH/bin/omarchy-theme-set" "tokyo-night" 2>/dev/null || true
 fi
 
+# Hyprland publishes its environment to systemd and D-Bus, where it outlives this
+# session when the user stays logged in elsewhere or logs in again within seconds.
+# Another desktop must not start with them. So take back every variable this
+# session added.
+published() { systemctl --user show-environment 2>/dev/null | sed -nE 's/^([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p' | LC_ALL=C sort; }
+before="$(published)"
+
 # Start Hyprland with explicit Lua config so side-by-side sessions coexist cleanly
-exec systemd-cat --identifier=omarchy-session /usr/bin/Hyprland --config "$HYPR_CFG"
+systemd-cat --identifier=omarchy-session /usr/bin/Hyprland --config "$HYPR_CFG" <&0 &
+hyprland=$!
+trap 'kill -TERM "$hyprland" 2>/dev/null || true' TERM HUP INT
+status=0
+while :; do
+  wait "$hyprland" && status=0 || status=$?
+  # A signal also ends the wait: go on only once Hyprland has.
+  kill -0 "$hyprland" 2>/dev/null || break
+done
+
+systemctl --user stop omarchy-sleep-lock.service 2>/dev/null || true
+
+mapfile -t added < <(LC_ALL=C comm -13 <(echo "$before") <(published))
+if (( ${#added[@]} )); then
+  # D-Bus cannot forget a variable, only empty it.
+  dbus-update-activation-environment "${added[@]/%/=}" 2>/dev/null || true
+  systemctl --user unset-environment "${added[@]}" 2>/dev/null || true
+fi
+exit "$status"

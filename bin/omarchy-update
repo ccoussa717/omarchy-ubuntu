@@ -8,7 +8,7 @@
 
 set -e
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]]; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]]; then
   exec omarchy-update-ubuntu "$@"
 fi
 

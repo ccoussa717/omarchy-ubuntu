@@ -1,6 +1,6 @@
 # Omarchy for Ubuntu 26.04 LTS
 
-**Version 0.1.1**, based on Omarchy 4.6.1 · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases)
+**Version 0.1.3**, based on Omarchy 4.6.1 · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases)
 
 > **A true 1:1 open-source port of [Omarchy Quattro](https://github.com/omacom/omarchy) (`v4.6.1`) to Ubuntu 26.04 LTS — not a theme skin or partial clone.**
 
@@ -85,9 +85,9 @@ omarchy update
 
 This updates your Ubuntu packages and installs the newest release of Omarchy for Ubuntu. An update icon appears in the bar when a release is out. Updating never reboots the machine; it tells you when a restart or a new login is needed.
 
-**On 0.1.0?** Run the one-line installer above once. `omarchy update` works from 0.1.1 onward.
+**On 0.1.0, or does Update > Omarchy stop at `Unable to locate package dua-cli`?** Run the one-line installer above once. 0.1.0 cannot update itself; `omarchy update` works from 0.1.1 onward.
 
-`omarchy version` shows the Omarchy version and the version of this port, for example `4.6.1 (Ubuntu port 0.1.1)`.
+`omarchy version` shows the Omarchy version and the version of this port, for example `4.6.1 (Ubuntu port 0.1.3)`.
 
 ---
 

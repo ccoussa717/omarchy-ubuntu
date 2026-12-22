@@ -3,7 +3,7 @@
 # omarchy:summary=Show a fuzzy-finder TUI for picking new system packages to install.
 # omarchy:requires-sudo=true
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-cache &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v apt-cache &>/dev/null; then
   fzf_args=(
     --multi
     --preview "apt-cache show {1}"

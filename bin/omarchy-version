@@ -17,7 +17,7 @@ if [[ $omarchy_path != "/usr/share/omarchy" ]]; then
   exit 0
 fi
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]]; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]]; then
   if [[ -r "$omarchy_path/VERSION" ]]; then
     # Omarchy's own version comes first: plugins read it to check compatibility.
     upstream=$(cat "$omarchy_path/packaging/ubuntu/UPSTREAM" 2>/dev/null || true)

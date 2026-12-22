@@ -5,7 +5,7 @@
 
 set -e
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-get &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v apt-get &>/dev/null; then
   echo -e "\e[32m\n$(omarchy-i18n update.systemPackages)\e[0m"
   sudo apt-get update && sudo apt-get upgrade -y
   exit $?

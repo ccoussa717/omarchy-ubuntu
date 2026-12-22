@@ -28,6 +28,22 @@ as_root() {
 
 echo "Configuring lock screen password authentication..."
 
+# Ubuntu and Mint name the shared rules differently. Theirs accept whatever the
+# login screen does, so nobody can lock themselves out.
+account_rules=system-local-login
+debian=0
+if [[ -e /etc/debian_version ]]; then
+  debian=1
+  account_rules=common-account
+fi
+
+if (( debian )); then
+  as_root tee /etc/pam.d/omarchy-lock-password >/dev/null <<'EOF'
+#%PAM-1.0
+auth       include                     common-auth
+account    include                     common-account
+EOF
+else
 as_root tee /etc/pam.d/omarchy-lock-password >/dev/null <<'EOF'
 #%PAM-1.0
 auth       required                    pam_faillock.so preauth silent deny=10 unlock_time=120
@@ -39,6 +55,7 @@ auth       required                    pam_env.so
 auth       required                    pam_faillock.so authsucc
 account    include                     system-local-login
 EOF
+fi
 
 # Install resume recovery alongside fingerprint PAM, so setup and upgrades
 # cannot leave one configured without the other.
@@ -59,10 +76,10 @@ if grep -qE '^[[:space:]]*-[[:space:]]*#[0-9]+:' <<< "$fingerprint_status"; then
   as_root install -Dm755 -o root -g root "$resume_hook_src" "$resume_hook_dst"
   as_root install -Dm644 -o root -g root "$stop_timeout_src" "$stop_timeout_dst"
   as_root systemctl daemon-reload
-  as_root tee /etc/pam.d/omarchy-lock-fingerprint >/dev/null <<'EOF'
+  as_root tee /etc/pam.d/omarchy-lock-fingerprint >/dev/null <<EOF
 #%PAM-1.0
 auth       required                    pam_fprintd.so
-account    include                     system-local-login
+account    include                     $account_rules
 EOF
 elif [[ $fingerprint_status == "no" ]] || grep -qi 'has no fingers enrolled' <<< "$fingerprint_status"; then
   as_root rm -f /etc/pam.d/omarchy-lock-fingerprint "$resume_hook_dst"

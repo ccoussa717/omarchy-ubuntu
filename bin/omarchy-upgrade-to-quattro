@@ -148,7 +148,7 @@ if { [[ -n $channel_override ]] || (( channel_override_cli )); } && ! valid_chan
   fail "Invalid channel '$channel_override'. Use stable, rc, or edge."
 fi
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]]; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]]; then
   fail "This upgrade is only supported on Arch/Omarchy systems with pacman."
 fi
 

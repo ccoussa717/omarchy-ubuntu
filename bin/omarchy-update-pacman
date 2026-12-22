@@ -11,7 +11,7 @@
 # transaction halfway. Registering the transaction as a PID 1 scope keeps it
 # out of the user manager's cgroups entirely, and system scopes survive the
 # system manager's own reexec.
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
   echo "Omarchy Ubuntu: skipping Arch-only boot/pacman operation (Ubuntu manages bootloaders and disk encryption is never enabled by default)."
   exit 0
 fi

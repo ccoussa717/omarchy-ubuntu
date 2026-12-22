@@ -6,7 +6,7 @@
 # omarchy-update runs this under set -e as a trusted pre-step, so a failed key
 # lookup or a broken keyring has to stop this script here, not surface later as
 # signature errors in the middle of the main transaction.
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
   echo "Omarchy Ubuntu: skipping Arch-only boot/pacman operation (Ubuntu manages bootloaders and disk encryption is never enabled by default)."
   exit 0
 fi

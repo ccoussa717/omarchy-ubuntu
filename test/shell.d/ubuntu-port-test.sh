@@ -114,3 +114,7 @@ pass "Arch migrations never run on Ubuntu"
 # Checking only for a missing pacman would take the Arch path with the translator installed.
 ! grep -rnE '! command -v pacman' "$ROOT/bin" "$ROOT/shell" || fail "distro checks must recognise the pacman translator"
 pass "distro checks recognise the pacman translator"
+
+# With only the translator's path, a machine that has Arch's own pacman counted as Arch.
+! grep -rnF '@(|/usr/local/bin/pacman)' "$ROOT/bin" "$ROOT/shell" || fail "distro checks must recognise a real pacman on Ubuntu"
+pass "distro checks recognise a real pacman on Ubuntu"
