@@ -103,8 +103,8 @@ function resolutionOptions(availableModes, width, height) {
   if (all.length === 0) return []
   all.sort(function(a, b) { return b.w * b.h - a.w * a.h || b.w - a.w })
 
-  var nativeMode = all[0]
-  var aspect = nativeMode.w / nativeMode.h
+  var native = all[0]
+  var aspect = native.w / native.h
   var options = all.filter(function(size) {
     return size.h >= RESOLUTION_MIN_HEIGHT && Math.abs(size.w / size.h - aspect) < 0.01
   }).slice(0, RESOLUTION_LIMIT).map(function(size) { return size.w + "x" + size.h })

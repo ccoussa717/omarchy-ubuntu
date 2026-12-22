@@ -3,7 +3,7 @@
 # omarchy:summary=Returns true if all of the named packages are installed on the system (or false if any of them are missing).
 # omarchy:args=<packages...>
 
-if ! command -v pacman &>/dev/null && command -v dpkg-query &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
   (( $# == 0 )) && exit 0
   mapfile -t mapped < <(omarchy-pkg-ubuntu-map "$@")
   for pkg in "${mapped[@]}"; do

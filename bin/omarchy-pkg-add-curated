@@ -4,7 +4,7 @@
 # omarchy:args=<packages...>
 # omarchy:hidden=true
 
-if ! command -v pacman &>/dev/null && command -v apt-get &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-get &>/dev/null; then
   exec omarchy-pkg-add "$@"
 fi
 

@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# packages.tsv is the one place package versions are set.
+pkg_field() {
+  awk -F'\t' -v name="$1" -v field="$2" '$1 == name { print $field; found = 1 } END { exit !found }' \
+    "$(dirname "${BASH_SOURCE[0]}")/packages.tsv" || { echo "No $1 in packages.tsv" >&2; return 1; }
+}
+pkg_ver() { pkg_field "$1" 2; }
+pkg_rev() { pkg_field "$1" 3; }
+
 # Build a .deb from a staged root directory.
 # Usage:
 #   make_deb <name> <version> <arch> <stagedir> <outdir> <description> [depends] [provides] [conflicts] [replaces] [ldconfig:0|1]

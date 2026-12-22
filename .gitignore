@@ -8,3 +8,6 @@ __pycache__/
 # Omarchy Ubuntu build caches and artifacts (publish via GitHub Releases)
 packaging/ubuntu/cache/
 packaging/ubuntu/out/
+packaging/ubuntu/download/
+packaging/ubuntu/dist/
+packaging/ubuntu/extras/

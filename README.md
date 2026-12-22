@@ -1,5 +1,7 @@
 # Omarchy for Ubuntu 26.04 LTS
 
+**Version 0.1.1**, based on Omarchy 4.6.1 · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases)
+
 > **A true 1:1 open-source port of [Omarchy Quattro](https://github.com/omacom/omarchy) (`v4.6.1`) to Ubuntu 26.04 LTS — not a theme skin or partial clone.**
 
 This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland `0.57.2` (Lua)**, **Aquamarine `0.16.0`**, **Quickshell `0.3.2`**, the **3D Theme Carousel** (all 24 themes with stills, intros, and live loops), top menu bar, dock, AI-native workflows, the full `omarchy` CLI (ported to `apt`/`dpkg`), and Omarchy's native companion apps (`folio`, `hype`, `monologue`, `disktree`, `omawrite`, `omaview`, `omacalc`, `omasnap`, and more) — directly to **Ubuntu 26.04 LTS** as **32 prebuilt `.deb` packages**.
@@ -21,7 +23,7 @@ This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland
 ## Quick Install (Ubuntu 26.04 LTS, `amd64`)
 
 ### Option 1 — One-Line `curl` Installer (Fastest)
-Clones this repository to `~/.local/share/omarchy-ubuntu`, automatically downloads the 32 prebuilt `.deb` packages from [GitHub Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu), installs everything cleanly, and registers **Omarchy** as a Wayland login session:
+Clones this repository to `~/.local/share/omarchy-ubuntu`, automatically downloads the 32 prebuilt `.deb` packages from [GitHub Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/latest), installs everything cleanly, and registers **Omarchy** as a Wayland login session:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ccoussa717/omarchy-ubuntu/ubuntu/install/ubuntu/boot.sh | bash
@@ -35,24 +37,22 @@ git clone --depth=1 --branch ubuntu https://github.com/ccoussa717/omarchy-ubuntu
 cd omarchy-ubuntu
 ./install/ubuntu/install.sh
 ```
-If `packaging/ubuntu/out/` does not already contain `.deb` files, `./install/ubuntu/install.sh` automatically downloads `omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz` from the [v4.6.1-ubuntu Release](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu), verifies its SHA256 digest before extracting, and stages all 32 `.deb` packages into `packaging/ubuntu/out/`.
+The installer downloads the `.deb` bundle for its version from [Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/latest) and checks its SHA256 digest before unpacking it.
 
 ### Option 3 — Download & Verify the Prebuilt `.deb` Bundle Manually
-Want to inspect, verify, or mirror the 32 `.deb` packages before installing? Download them from the [v4.6.1-ubuntu Release](https://github.com/ccoussa717/omarchy-ubuntu/releases/tag/v4.6.1-ubuntu):
+To inspect or mirror the 32 `.deb` packages before installing:
 
 ```bash
 git clone --depth=1 --branch ubuntu https://github.com/ccoussa717/omarchy-ubuntu.git
 cd omarchy-ubuntu
 
-curl -fLO https://github.com/ccoussa717/omarchy-ubuntu/releases/download/v4.6.1-ubuntu/omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz
-curl -fLO https://github.com/ccoussa717/omarchy-ubuntu/releases/download/v4.6.1-ubuntu/SHA256SUMS.txt
-grep -F "omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz" SHA256SUMS.txt | sha256sum -c -
+version=$(cat VERSION)
+curl -fLO "https://github.com/ccoussa717/omarchy-ubuntu/releases/download/v$version/omarchy-ubuntu-debs-v$version-amd64.tar.gz"
+sha256sum -c packaging/ubuntu/release.sha256
 
-mkdir -p packaging/ubuntu/out
-tar -xzf omarchy-ubuntu-debs-v4.6.1-ubuntu-amd64.tar.gz -C packaging/ubuntu/out
-(cd packaging/ubuntu/out && grep "\.deb$" ../../../SHA256SUMS.txt | sha256sum -c -)
-
-./install/ubuntu/install.sh
+mkdir debs
+tar -xzf "omarchy-ubuntu-debs-v$version-amd64.tar.gz" -C debs
+OMARCHY_DEB_DIR="$PWD/debs" ./install/ubuntu/install.sh
 ```
 
 ### Option 4 — Build All 32 `.deb` Packages From Source (Reproducible Docker Pipeline)
@@ -74,6 +74,36 @@ After installation finishes:
 1. Log out of your current desktop session.
 2. On the login screen (GDM / SDDM), click the session selector (gear icon) and choose **Omarchy**.
 3. Log in — you'll land directly in **Omarchy Quattro** (`Tokyo Night` default theme).
+
+---
+
+## Updating
+
+```bash
+omarchy update
+```
+
+This updates your Ubuntu packages and installs the newest release of Omarchy for Ubuntu. An update icon appears in the bar when a release is out. Updating never reboots the machine; it tells you when a restart or a new login is needed.
+
+**On 0.1.0?** Run the one-line installer above once. `omarchy update` works from 0.1.1 onward.
+
+`omarchy version` shows the Omarchy version and the version of this port, for example `4.6.1 (Ubuntu port 0.1.1)`.
+
+---
+
+## Plugins
+
+Plugins from [plugins.omarchy.org](https://plugins.omarchy.org) install the same way as on Arch:
+
+```bash
+omarchy plugin add https://github.com/28allday/Quattrolitaire --enable
+```
+
+- Ubuntu's Qt (6.10) reserves a few names that newer Qt allows. Plugins that use them are adapted as they are installed, and still update normally.
+- Plugins and their setup scripts call `pacman`. A small translator at `/usr/local/bin/pacman` turns the common forms into `apt`, using the [package map](packaging/ubuntu/pkg-map.tsv).
+- Some plugins need a program Ubuntu does not package. `omarchy pkg add gliff`, `hey-cli` and `plex-media-server` work. A plugin that builds from the AUR, or needs Arch itself, will not.
+
+Plugins run unsandboxed code by their authors, so add only those you trust.
 
 ---
 
@@ -114,8 +144,8 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 | **`omarchy-themes-backgrounds`**, **`omarchy-themes-intros`**, **`omarchy-themes-loops`** | `2026.12` | Complete 24-theme media library (stills, intro videos & live wallpaper loops) |
 
 ### Ubuntu-Native Package Abstraction
-- `bin/omarchy-pkg-*` and Quickshell's `MenuModel.js` natively use **`apt` / `dpkg-query`** with a 174-entry Arch → Ubuntu mapping table ([`packaging/ubuntu/pkg-map.json`](packaging/ubuntu/pkg-map.json)).
-- Only **39 lines** of upstream `omacom/omarchy` files are modified so future upstream Omarchy releases stay cleanly mergeable.
+- `bin/omarchy-pkg-*` and Quickshell's `MenuModel.js` natively use **`apt` / `dpkg-query`** with an Arch → Ubuntu mapping table ([`packaging/ubuntu/pkg-map.tsv`](packaging/ubuntu/pkg-map.tsv)).
+- Changes to upstream files are kept few and small, so new Omarchy releases can be brought in quickly. [Maintaining](docs/ubuntu/maintaining.md) describes how.
 
 ---
 
@@ -148,7 +178,7 @@ To also uninstall all 32 Omarchy `.deb` packages:
 
 ## Upstream Omarchy Manual & Credits
 
-This project is an independent Ubuntu port of [**Omarchy**](https://omarchy.org) by DHH and the [omacom/omarchy](https://github.com/omacom/omarchy) contributors (pinned to `v4.6.1`).
+This project is an independent Ubuntu port of [**Omarchy**](https://omarchy.org) by DHH and the [omacom/omarchy](https://github.com/omacom/omarchy) contributors (based on `v4.6.1`).
 
 The full upstream Omarchy Manual is included in [`manual/`](manual/):
 - [Welcome to Omarchy!](manual/01-welcome-to-omarchy.md)

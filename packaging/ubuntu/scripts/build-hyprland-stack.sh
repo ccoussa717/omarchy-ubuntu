@@ -23,7 +23,7 @@ install_or_build_cmake() {
   local desc="$4"
   local ldcfg="${5:-1}"
   local extra_cmake="${6:-}"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local deb_ver="${ver}-$(pkg_rev "$name")"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
 
   if [[ -f "$deb_file" ]]; then
@@ -63,11 +63,11 @@ install_or_build_cmake() {
   rm -rf "$work"
 }
 
-# 1. hyprland-protocols 0.8.0 (meson, arch=all)
+# 1. hyprland-protocols (meson, arch=all)
 build_hyprland_protocols() {
   local name="hyprland-protocols"
-  local ver="0.8.0"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local ver="$(pkg_ver hyprland-protocols)"
+  local deb_ver="${ver}-$(pkg_rev hyprland-protocols)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_all.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Installing cached $name"
@@ -91,41 +91,41 @@ build_hyprland_protocols() {
 
 build_hyprland_protocols
 
-# 2. hyprwayland-scanner 0.4.6
-install_or_build_cmake "hyprwayland-scanner" "0.4.6" \
-  "https://github.com/hyprwm/hyprwayland-scanner/archive/refs/tags/v0.4.6.tar.gz" \
+# 2. hyprwayland-scanner
+install_or_build_cmake "hyprwayland-scanner" "$(pkg_ver hyprwayland-scanner)" \
+  "https://github.com/hyprwm/hyprwayland-scanner/archive/refs/tags/v$(pkg_ver hyprwayland-scanner).tar.gz" \
   "Hyprland implementation of wayland-scanner" 0
 
-# 3. hyprutils 0.14.5
-install_or_build_cmake "hyprutils" "0.14.5" \
-  "https://github.com/hyprwm/hyprutils/archive/refs/tags/v0.14.5.tar.gz" \
+# 3. hyprutils
+install_or_build_cmake "hyprutils" "$(pkg_ver hyprutils)" \
+  "https://github.com/hyprwm/hyprutils/archive/refs/tags/v$(pkg_ver hyprutils).tar.gz" \
   "Hyprland utilities library" 1
 
-# 4. hyprgraphics 0.8.0
-install_or_build_cmake "hyprgraphics" "0.8.0" \
-  "https://github.com/hyprwm/hyprgraphics/archive/refs/tags/v0.8.0.tar.gz" \
+# 4. hyprgraphics
+install_or_build_cmake "hyprgraphics" "$(pkg_ver hyprgraphics)" \
+  "https://github.com/hyprwm/hyprgraphics/archive/refs/tags/v$(pkg_ver hyprgraphics).tar.gz" \
   "Hyprland graphics and resource utilities" 1
 
-# 5. hyprlang 0.6.8
-install_or_build_cmake "hyprlang" "0.6.8" \
-  "https://github.com/hyprwm/hyprlang/archive/refs/tags/v0.6.8.tar.gz" \
+# 5. hyprlang
+install_or_build_cmake "hyprlang" "$(pkg_ver hyprlang)" \
+  "https://github.com/hyprwm/hyprlang/archive/refs/tags/v$(pkg_ver hyprlang).tar.gz" \
   "Official implementation library for the hypr config language" 1
 
-# 6. hyprcursor 0.1.14
-install_or_build_cmake "hyprcursor" "0.1.14" \
-  "https://github.com/hyprwm/hyprcursor/archive/refs/tags/v0.1.14.tar.gz" \
+# 6. hyprcursor
+install_or_build_cmake "hyprcursor" "$(pkg_ver hyprcursor)" \
+  "https://github.com/hyprwm/hyprcursor/archive/refs/tags/v$(pkg_ver hyprcursor).tar.gz" \
   "Hyprland cursor format, library and utilities" 1
 
-# 7. hyprwire 0.3.1
-install_or_build_cmake "hyprwire" "0.3.1" \
-  "https://github.com/hyprwm/hyprwire/archive/refs/tags/v0.3.1.tar.gz" \
+# 7. hyprwire
+install_or_build_cmake "hyprwire" "$(pkg_ver hyprwire)" \
+  "https://github.com/hyprwm/hyprwire/archive/refs/tags/v$(pkg_ver hyprwire).tar.gz" \
   "Fast and consistent wire protocol for IPC" 1
 
-# 8. aquamarine 0.16.0 (with 7 Omarchy patches)
+# 8. aquamarine (with 7 Omarchy patches)
 build_aquamarine() {
   local name="aquamarine"
-  local ver="0.16.0"
-  local deb_ver="${ver}-1.7ubuntu1~omarchy1"
+  local ver="$(pkg_ver aquamarine)"
+  local deb_ver="${ver}-$(pkg_rev aquamarine)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Installing cached $name"
@@ -190,11 +190,11 @@ build_wayland_protocols() {
 }
 build_wayland_protocols
 
-# 9. hyprland 0.57.2 (with 8 Omarchy patches + Lua enabled)
+# 9. hyprland (with 8 Omarchy patches + Lua enabled)
 build_hyprland() {
   local name="hyprland"
-  local ver="0.57.2"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local ver="$(pkg_ver hyprland)"
+  local deb_ver="${ver}-$(pkg_rev hyprland)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Installing cached $name"
@@ -240,7 +240,7 @@ build_hyprland() {
   rm -f "$work/stage/usr/include/hyprland/src/version.h.in"
 
   make_deb "$name" "$deb_ver" "$ARCH" "$work/stage" "$OUT_DIR" \
-    "Dynamic tiling Wayland compositor (Omarchy Quattro 0.57.2)" \
+    "Dynamic tiling Wayland compositor (Omarchy Quattro $(pkg_ver hyprland))" \
     "aquamarine, hyprutils, hyprgraphics, hyprlang, hyprcursor, hyprwire" \
     "wayland-compositor" "" "" 1
   dpkg -i --force-overwrite "$deb_file"
@@ -249,11 +249,11 @@ build_hyprland() {
 
 build_hyprland
 
-# 10. omarchy-hyprland-titlebars 0.7.4 (ABI pinned to hyprland 0.57.2)
+# 10. omarchy-hyprland-titlebars (ABI pinned to hyprland 0.57.2)
 build_titlebars() {
   local name="omarchy-hyprland-titlebars"
-  local ver="0.7.4"
-  local deb_ver="${ver}-7ubuntu1~omarchy1"
+  local ver="$(pkg_ver omarchy-hyprland-titlebars)"
+  local deb_ver="${ver}-$(pkg_rev omarchy-hyprland-titlebars)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Installing cached $name"
@@ -287,30 +287,30 @@ build_titlebars() {
 
   make_deb "$name" "$deb_ver" "$ARCH" "$work/stage" "$OUT_DIR" \
     "Titlebars for Omarchy floating workspaces" \
-    "hyprland (= 0.57.2-1ubuntu1~omarchy1), hyprlang, hyprutils" "" "" "" 0
+    "hyprland (= $(pkg_ver hyprland)-$(pkg_rev hyprland)), hyprlang, hyprutils" "" "" "" 0
   dpkg -i --force-overwrite "$deb_file"
   rm -rf "$work"
 }
 
 build_titlebars
 
-# 10.5. hyprtoolkit 0.8.0 (needed by xdg-desktop-portal-hyprland 1.5.0)
-install_or_build_cmake "hyprtoolkit" "0.8.0" \
-  "https://github.com/hyprwm/hyprtoolkit/archive/refs/tags/v0.8.0.tar.gz" \
+# 10.5. hyprtoolkit (needed by xdg-desktop-portal-hyprland 1.5.0)
+install_or_build_cmake "hyprtoolkit" "$(pkg_ver hyprtoolkit)" \
+  "https://github.com/hyprwm/hyprtoolkit/archive/refs/tags/v$(pkg_ver hyprtoolkit).tar.gz" \
   "Modern C++ Wayland-native GUI toolkit for Hyprland" 1
 
-# 11. xdg-desktop-portal-hyprland 1.5.0
-install_or_build_cmake "xdg-desktop-portal-hyprland" "1.5.0" \
-  "https://github.com/hyprwm/xdg-desktop-portal-hyprland/archive/refs/tags/v1.5.0.tar.gz" \
+# 11. xdg-desktop-portal-hyprland
+install_or_build_cmake "xdg-desktop-portal-hyprland" "$(pkg_ver xdg-desktop-portal-hyprland)" \
+  "https://github.com/hyprwm/xdg-desktop-portal-hyprland/archive/refs/tags/v$(pkg_ver xdg-desktop-portal-hyprland).tar.gz" \
   "xdg-desktop-portal backend for Hyprland" 0
 
-# 12. hyprpicker 0.4.8 & hyprsunset 0.4.0
-install_or_build_cmake "hyprpicker" "0.4.8" \
-  "https://github.com/hyprwm/hyprpicker/archive/refs/tags/v0.4.8.tar.gz" \
+# 12. hyprpicker & hyprsunset 0.4.0
+install_or_build_cmake "hyprpicker" "$(pkg_ver hyprpicker)" \
+  "https://github.com/hyprwm/hyprpicker/archive/refs/tags/v$(pkg_ver hyprpicker).tar.gz" \
   "wlroots-compatible Wayland color picker" 0
 
-install_or_build_cmake "hyprsunset" "0.4.0" \
-  "https://github.com/hyprwm/hyprsunset/archive/refs/tags/v0.4.0.tar.gz" \
+install_or_build_cmake "hyprsunset" "$(pkg_ver hyprsunset)" \
+  "https://github.com/hyprwm/hyprsunset/archive/refs/tags/v$(pkg_ver hyprsunset).tar.gz" \
   "Application to enable a blue-light filter on Hyprland" 0
 
 echo "==> Stage 1 (Hyprland stack) complete!"

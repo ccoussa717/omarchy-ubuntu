@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# omarchy:summary=Install Ubuntu packages, including the few published outside apt
+# omarchy:args=[--unavailable] <debs...>
+# omarchy:hidden=true
+# omarchy:requires-sudo=true
+
+# Everything that installs packages on Ubuntu ends here. extras.tsv lists the
+# packages Omarchy has but Ubuntu's archive does not, each pinned to a checksum.
+# --unavailable installs nothing and prints the names that cannot be installed.
+
+set -euo pipefail
+
+extras="${OMARCHY_PATH:-/usr/share/omarchy}/packaging/ubuntu/extras.tsv"
+only_check=0
+[[ ${1:-} != "--unavailable" ]] || { only_check=1; shift; }
+
+extra_field() { awk -F'\t' -v name="$1" -v field="$2" '$1 == name { print $field }' "$extras" 2>/dev/null; }
+
+names=() from_extras=() missing=()
+for deb in "$@"; do
+  [[ $(dpkg-query -W -f='${db:Status-Status}' -- "$deb" 2>/dev/null) != "installed" ]] || continue
+  if [[ $(apt-cache policy -- "$deb" 2>/dev/null) == *"Candidate: "[!\(]* ]]; then
+    names+=("$deb")
+  elif [[ $(dpkg --print-architecture) == "amd64" && -n $(extra_field "$deb" 2) ]]; then
+    from_extras+=("$deb")
+  else
+    missing+=("$deb")
+  fi
+done
+
+if (( only_check )); then
+  (( ${#missing[@]} == 0 )) || printf '%s\n' "${missing[@]}"
+  exit 0
+fi
+if (( ${#missing[@]} )); then
+  echo "error: not available for Ubuntu: ${missing[*]}" >&2
+  exit 1
+fi
+(( ${#names[@]} + ${#from_extras[@]} )) || exit 0
+
+if (( ${#from_extras[@]} )); then
+  downloads=$(mktemp -d)
+  trap 'rm -rf "$downloads"' EXIT
+  chmod 755 "$downloads"
+  for deb in "${from_extras[@]}"; do
+    echo "Downloading $deb from $(extra_field "$deb" 2)"
+    curl -fL --retry 3 -o "$downloads/$deb.deb" "$(extra_field "$deb" 2)"
+    echo "$(extra_field "$deb" 3)  $downloads/$deb.deb" | sha256sum --check --quiet
+    names+=("$downloads/$deb.deb")
+  done
+fi
+
+run=(env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${names[@]}")
+if (( EUID == 0 )); then "${run[@]}"; else sudo "${run[@]}"; fi

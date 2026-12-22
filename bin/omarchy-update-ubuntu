@@ -1,0 +1,98 @@
+#!/bin/bash
+
+# omarchy:summary=Update Omarchy Ubuntu and its system packages
+# omarchy:args=[-y|--check]
+# omarchy:hidden=true
+# omarchy:requires-sudo=true
+
+# omarchy-update and omarchy-update-available hand over to this on Ubuntu. The
+# upstream flow is built on pacman, and would run every Arch migration here.
+# Releases come from GitHub: each carries this repo at a tag plus its .debs.
+
+set -euo pipefail
+
+OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+RELEASE_REPO="${OMARCHY_RELEASE_REPO:-https://github.com/ccoussa717/omarchy-ubuntu}"
+RELEASE_REPO=${RELEASE_REPO%/}
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-ubuntu"
+
+installed=$(<"$OMARCHY_PATH/VERSION")
+
+# GitHub redirects releases/latest to the newest full release: no API limits,
+# and never a draft or prerelease.
+latest_version() {
+  local url
+  url=$(curl -fsSLI --connect-timeout 5 --max-time 15 -o /dev/null -w '%{url_effective}' "$RELEASE_REPO/releases/latest") || return 1
+  [[ $url =~ /tag/v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
+
+is_newer() { dpkg --compare-versions "$1" gt "$installed"; }
+
+if [[ ${1:-} == "--check" ]]; then
+  latest=$(latest_version) || { echo "Could not check for Omarchy Ubuntu updates" >&2; exit 1; }
+  if is_newer "$latest"; then
+    echo "omarchy-ubuntu $installed -> $latest"
+    exit 0
+  fi
+  echo "Omarchy is up to date"
+  exit 1
+fi
+
+if ! omarchy-update-lock held; then
+  exec omarchy-update-lock run "$0" "$@"
+fi
+
+latest=$(latest_version) || { echo "Could not reach $RELEASE_REPO to check for updates." >&2; exit 1; }
+
+echo "Omarchy Ubuntu $installed"
+if is_newer "$latest"; then
+  echo "Version $latest is available: $RELEASE_REPO/releases/tag/v$latest"
+else
+  echo "Omarchy is up to date. Ubuntu packages will still be updated."
+fi
+if [[ ${1:-} != "-y" ]]; then
+  gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n update.continue)" || exit 1
+fi
+
+omarchy-update-requires-free-space
+hyprland_before=$(dpkg-query -W -f='${Version}' hyprland 2>/dev/null || true)
+
+echo -e "\e[32m\n$(omarchy-i18n update.systemPackages)\e[0m"
+sudo apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+
+if is_newer "$latest"; then
+  echo -e "\e[32m\nInstalling Omarchy Ubuntu $latest\e[0m"
+  source_dir="$CACHE/v$latest"
+  # A checkout left half-made by an interrupted run is not one to install from.
+  if [[ $(cat "$source_dir/VERSION" 2>/dev/null) != "$latest" || ! -f $source_dir/.complete ]]; then
+    rm -rf -- "$source_dir"
+    mkdir -p "$CACHE"
+    git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v$latest" "$RELEASE_REPO" "$source_dir"
+    [[ $(<"$source_dir/VERSION") == "$latest" ]] || { echo "Release v$latest does not contain version $latest" >&2; exit 1; }
+    touch "$source_dir/.complete"
+  fi
+  "$source_dir/install/ubuntu/install.sh"
+
+  # Keep only the release now installed; every other copy here is superseded.
+  for old in "$CACHE"/v*/; do
+    [[ $old == "$source_dir/" ]] || rm -rf -- "$old"
+  done
+fi
+
+omarchy-done mark first-update
+omarchy-shell -q omarchy.system-update clear >/dev/null 2>&1 || true
+if is_newer "$latest"; then omarchy-restart-shell || true; fi
+omarchy-hook post-update || true
+omarchy-update-mise || echo "Updating mise tools failed; run 'omarchy update mise' to retry." >&2
+
+# This may be a remote workstation, so say what is needed and never reboot it.
+echo
+if [[ -f /run/reboot-required ]]; then
+  echo "Done. Ubuntu asks for a restart to finish; restart when it suits you."
+elif [[ $(dpkg-query -W -f='${Version}' hyprland 2>/dev/null || true) != "$hyprland_before" ]]; then
+  echo "Done. Log out and back in to start using the new Hyprland."
+else
+  echo "Done."
+fi

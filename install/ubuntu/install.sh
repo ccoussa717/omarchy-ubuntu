@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Omarchy Quattro (v4.6.1) Installer for Ubuntu 26.04 LTS
+# Omarchy Quattro Installer for Ubuntu 26.04 LTS
 # SAFETY GUARANTEES:
 #   - NEVER enables LUKS / full-disk encryption
 #   - NEVER touches GRUB, systemd-boot, EFI, or initramfs
@@ -9,14 +9,25 @@ set -euo pipefail
 #   - NEVER overwrites existing GNOME or Noctalia desktop configs
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DEB_DIR="${OMARCHY_DEB_DIR:-$REPO_ROOT/packaging/ubuntu/out}"
+OMARCHY_VERSION="$(<"$REPO_ROOT/VERSION")"
+LOCAL_DEBS="$REPO_ROOT/packaging/ubuntu/out"
+DOWNLOADS="$REPO_ROOT/packaging/ubuntu/download"
+# build-all.sh stamps the packages it built with their version. Any others in
+# out/ were left by an earlier release, so download this release's instead.
+if [[ -n "${OMARCHY_DEB_DIR:-}" ]]; then
+  DEB_DIR="$OMARCHY_DEB_DIR"
+elif [[ "$(cat "$LOCAL_DEBS/.version" 2>/dev/null)" == "$OMARCHY_VERSION" ]]; then
+  DEB_DIR="$LOCAL_DEBS"
+else
+  DEB_DIR="$DOWNLOADS/v$OMARCHY_VERSION"
+fi
 TARGET_USER="${SUDO_USER:-$USER}"
 TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
 
 RELEASE_REPO="${OMARCHY_RELEASE_REPO:-https://github.com/ccoussa717/omarchy-ubuntu}"
-DEFAULT_RELEASE_TAG="v4.6.1-ubuntu"
+DEFAULT_RELEASE_TAG="v$OMARCHY_VERSION"
 DEFAULT_RELEASE_ASSET="omarchy-ubuntu-debs-${DEFAULT_RELEASE_TAG}-amd64.tar.gz"
-DEFAULT_RELEASE_SHA256="a55ef1f720fa8316761f3b3c290a0fe465d610c2adc1bf70f0334f117a9cc84b"
+DEFAULT_RELEASE_SHA256="$(awk -v f="$DEFAULT_RELEASE_ASSET" '$2 == f { print $1 }' "$REPO_ROOT/packaging/ubuntu/release.sha256")"
 RELEASE_TAG="${OMARCHY_RELEASE_TAG:-$DEFAULT_RELEASE_TAG}"
 RELEASE_ASSET="${OMARCHY_RELEASE_ASSET:-omarchy-ubuntu-debs-${RELEASE_TAG}-amd64.tar.gz}"
 RELEASE_SHA256="${OMARCHY_RELEASE_SHA256:-}"
@@ -56,7 +67,7 @@ fetch_prebuilt_debs() {
 
   if [[ -n "$RELEASE_SHA256" ]]; then
     expected_sha="$RELEASE_SHA256"
-  elif [[ "$RELEASE_TAG" == "$DEFAULT_RELEASE_TAG" && "$RELEASE_ASSET" == "$DEFAULT_RELEASE_ASSET" ]]; then
+  elif [[ "$RELEASE_ASSET" == "$DEFAULT_RELEASE_ASSET" && -n "$DEFAULT_RELEASE_SHA256" ]]; then
     expected_sha="$DEFAULT_RELEASE_SHA256"
   else
     sums_url="${RELEASE_REPO%/}/releases/download/${RELEASE_TAG}/SHA256SUMS.txt"
@@ -72,16 +83,21 @@ fetch_prebuilt_debs() {
   echo "==> Verifying SHA256 digest of $RELEASE_ASSET..."
   printf '%s  %s\n' "$expected_sha" "$archive_path" | sha256sum -c -
 
-  mkdir -p "$DEB_DIR"
+  # Unpack beside the target and rename, so an interrupted run leaves no partial set.
+  local unpacked="$DEB_DIR.partial"
+  rm -rf "$unpacked"
+  mkdir -p "$unpacked"
   echo "==> Extracting prebuilt .deb packages into $DEB_DIR..."
-  tar -xzf "$archive_path" -C "$DEB_DIR"
+  tar -xzf "$archive_path" -C "$unpacked"
   rm -rf "$tmp_dir"
   _OMARCHY_TMP_DIR=""
 
-  if ! compgen -G "$DEB_DIR/*.deb" >/dev/null; then
-    echo "Error: Archive extracted without any .deb files in $DEB_DIR" >&2
+  if ! compgen -G "$unpacked/*.deb" >/dev/null; then
+    echo "Error: Archive extracted without any .deb files" >&2
     exit 1
   fi
+  if [[ -d "$DEB_DIR" ]]; then rmdir "$DEB_DIR"; fi
+  mv "$unpacked" "$DEB_DIR"
 }
 
 if [[ ! -d "$DEB_DIR" ]] || ! compgen -G "$DEB_DIR/*.deb" >/dev/null; then
@@ -93,11 +109,19 @@ if [[ ! -d "$DEB_DIR" ]] || ! compgen -G "$DEB_DIR/*.deb" >/dev/null; then
   fetch_prebuilt_debs
 fi
 
+# An existing install already has its migrations; a new one starts past them all.
+FRESH_INSTALL=1
+[[ ! -f /usr/share/omarchy/VERSION ]] || FRESH_INSTALL=0
+
 echo "==> [1/6] Installing Ubuntu 26.04 runtime packages via apt..."
 sudo apt-get update -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+# Only when missing: naming an installed one upgrades it without its siblings, and
+# apt then swaps the running system bus for dbus-broker, which stalls the install.
+dbus=()
+dpkg-query -W -f '${db:Status-Abbrev}' dbus-user-session 2>/dev/null | grep -q ^ii || dbus=(dbus-user-session)
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${dbus[@]}" \
   adwaita-icon-theme alsa-utils bash-completion bat bluez brightnessctl btop \
-  curl dbus-user-session ddcutil eza fastfetch fcitx5 fcitx5-frontend-gtk3 \
+  curl ddcutil eza fastfetch fcitx5 fcitx5-frontend-gtk3 \
   fcitx5-frontend-gtk4 fcitx5-frontend-qt6 fd-find ffmpeg ffmpegthumbnailer \
   fontconfig fonts-font-awesome fonts-jetbrains-mono fonts-liberation fonts-noto-color-emoji \
   fonts-noto-core foot fzf gawk ghostty git gnome-disk-utility gnome-keyring \
@@ -126,22 +150,45 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs xdg-utils yt-dlp \
   zbar-tools zoxide
 
-echo "==> [2/6] Installing Omarchy Quattro .deb packages (Hyprland 0.57.2, Quickshell, folio, hype, monologue, disktree, apps, themes)..."
+# Arch ships every QML module of Qt Declarative in one package, so plugins import
+# any of them freely. Ubuntu splits them up: install the full set, plus Qt Quick 3D.
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  qml6-module-qml qml6-module-qmltime qml6-module-qt-labs-animation \
+  qml6-module-qt-labs-folderlistmodel qml6-module-qt-labs-platform \
+  qml6-module-qt-labs-qmlmodels qml6-module-qt-labs-settings qml6-module-qt-labs-sharedimage \
+  qml6-module-qt-labs-synchronizer qml6-module-qt-labs-wavefrontmesh \
+  qml6-module-qt5compat-graphicaleffects qml6-module-qtcore qml6-module-qtmultimedia \
+  qml6-module-qtnetwork qml6-module-qtqml qml6-module-qtqml-models \
+  qml6-module-qtqml-workerscript qml6-module-qtqml-xmllistmodel qml6-module-qtquick \
+  qml6-module-qtquick-controls qml6-module-qtquick-dialogs qml6-module-qtquick-effects \
+  qml6-module-qtquick-layouts qml6-module-qtquick-localstorage qml6-module-qtquick-particles \
+  qml6-module-qtquick-shapes qml6-module-qtquick-shapes-designhelpers \
+  qml6-module-qtquick-templates qml6-module-qtquick-timeline \
+  qml6-module-qtquick-timeline-blendtrees qml6-module-qtquick-tooling \
+  qml6-module-qtquick-vectorimage qml6-module-qtquick-vectorimage-helpers \
+  qml6-module-qtquick-window qml6-module-qtquick3d qml6-module-qtquick3d-assetutils \
+  qml6-module-qtquick3d-effects qml6-module-qtquick3d-helpers \
+  qml6-module-qtquick3d-particleeffects qml6-module-qtquick3d-particles3d \
+  qml6-module-qtwayland-client-texturesharing qml6-module-qtwayland-compositor
+
+echo "==> [2/6] Installing Omarchy Quattro .deb packages (Hyprland, Quickshell, folio, hype, monologue, disktree, apps, themes)..."
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "$DEB_DIR"/*.deb
 sudo ldconfig
 
 echo "==> [3/6] Installing Omarchy system tree to /usr/share/omarchy..."
 sudo mkdir -p /usr/share/omarchy
-for dir in agents applications bin config default docs icons migrations shell; do
+for dir in agents applications bin config default docs icons migrations migrations-ubuntu shell; do
   [[ -d "$REPO_ROOT/$dir" ]] && sudo rsync -a --delete "$REPO_ROOT/$dir/" "/usr/share/omarchy/$dir/"
 done
 for f in icon.png icon.txt logo.svg logo.txt version VERSION; do
   [[ -f "$REPO_ROOT/$f" ]] && sudo cp -f "$REPO_ROOT/$f" "/usr/share/omarchy/$f"
 done
+# The shell is written for Arch's newer Qt.
+sudo /usr/share/omarchy/bin/omarchy-ubuntu-qml-compat tree /usr/share/omarchy/shell
 # Merge themes WITHOUT deleting backgrounds/intros/loops provided by omarchy-themes-* .debs
 sudo rsync -a "$REPO_ROOT/themes/" "/usr/share/omarchy/themes/"
 sudo mkdir -p /usr/share/omarchy/packaging/ubuntu
-sudo cp -f "$REPO_ROOT/packaging/ubuntu/pkg-map.json" "$REPO_ROOT/packaging/ubuntu/pkg-map.tsv" /usr/share/omarchy/packaging/ubuntu/
+sudo cp -f "$REPO_ROOT/packaging/ubuntu/pkg-map.json" "$REPO_ROOT/packaging/ubuntu/pkg-map.tsv" "$REPO_ROOT/packaging/ubuntu/extras.tsv" "$REPO_ROOT/packaging/ubuntu/UPSTREAM" /usr/share/omarchy/packaging/ubuntu/
 sudo cp -f "$REPO_ROOT/VERSION" /usr/share/omarchy/VERSION
 sudo chmod -R a+rX /usr/share/omarchy
 sudo chmod a+rx /usr/share/omarchy/bin/*
@@ -163,6 +210,12 @@ echo "==> [4/6] Installing CLI shims and Wayland session entry..."
 sudo ln -sf /usr/bin/batcat /usr/local/bin/bat
 sudo ln -sf /usr/bin/fdfind /usr/local/bin/fd
 sudo ln -sf /usr/share/omarchy/bin/omarchy /usr/local/bin/omarchy
+# Community plugins install their dependencies with pacman; translate those to apt.
+if [[ -e /usr/bin/pacman ]] || { [[ -e /usr/local/bin/pacman ]] && ! grep -q "Omarchy Ubuntu: pacman-to-apt" /usr/local/bin/pacman; }; then
+  echo "  Another pacman is installed; leaving it alone. Plugins that install packages may not work."
+else
+  sudo install -Dm755 "$REPO_ROOT/install/ubuntu/compat/pacman" /usr/local/bin/pacman
+fi
 sudo install -Dm755 "$REPO_ROOT/install/ubuntu/omarchy-session" /usr/local/bin/omarchy-session
 sudo install -Dm644 "$REPO_ROOT/install/ubuntu/omarchy.desktop" /usr/share/wayland-sessions/omarchy.desktop
 
@@ -172,6 +225,13 @@ sudo -u "$TARGET_USER" bash -c "
   export HOME=\"$TARGET_HOME\"
   export OMARCHY_PATH=/usr/share/omarchy
   export PATH=\"/usr/share/omarchy/bin:/usr/local/bin:\$PATH\"
+
+  if (( $FRESH_INSTALL )); then
+    mkdir -p \"\$HOME/.local/state/omarchy/migrations\"
+    for migration in /usr/share/omarchy/migrations-ubuntu/*.sh; do
+      [[ ! -f \$migration ]] || touch \"\$HOME/.local/state/omarchy/migrations/\${migration##*/}\"
+    done
+  fi
 
   mkdir -p \"\$HOME/.config/omarchy/current\" \"\$HOME/.config/qtengine\"
 
@@ -197,6 +257,8 @@ sudo -u "$TARGET_USER" bash -c "
     fi
   done
 
+  if (( ! $FRESH_INSTALL )); then /usr/share/omarchy/bin/omarchy-migrate; fi
+
   # Apply initial Omarchy theme
   if [[ ! -e \"\$HOME/.config/omarchy/current/theme\" ]]; then
     /usr/share/omarchy/bin/omarchy-theme-set tokyo-night || true
@@ -214,5 +276,5 @@ if systemctl is-active --quiet ssh 2>/dev/null || systemctl is-active --quiet ss
 fi
 
 echo ""
-echo "Omarchy Quattro (v4.6.1) for Ubuntu 26.04 LTS installed cleanly!"
+echo "Omarchy for Ubuntu $OMARCHY_VERSION (Omarchy $(<"$REPO_ROOT/packaging/ubuntu/UPSTREAM")) installed cleanly!"
 echo "Select Omarchy at your login screen (GDM/SDDM) or run /usr/local/bin/omarchy-session."

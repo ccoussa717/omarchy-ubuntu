@@ -25,5 +25,8 @@ run_stage build-hyprland-stack.sh
 run_stage build-quickshell.sh
 run_stage build-omarchy-apps.sh
 
+# install.sh uses these packages only when they were built for its version.
+cp "$ROOT/../../VERSION" "$ROOT/out/.version"
+
 echo "==> All Omarchy Quattro Ubuntu 26.04 .deb packages built in $ROOT/out:"
 ls -lh "$ROOT/out"

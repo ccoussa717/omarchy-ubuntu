@@ -1,0 +1,4 @@
+# Packages Omarchy offers that Ubuntu's archive lacks: deb name, URL, sha256.
+gliff	https://github.com/ccoussa717/omarchy-ubuntu/releases/download/v0.1.1/gliff_0.5.1-1ubuntu1.omarchy1_amd64.deb	c25ab2f3d0953adfe0b7bf518ba788c01a25fc0c5df29c788748f72a9ebbc107
+hey-cli	https://github.com/basecamp/hey-cli/releases/download/v1.15.0/hey-cli_1.15.0_linux_amd64.deb	4ee6029b4b2cb5d209dcfc1a89e1c4de18ccf19f0a8d64e2ff1b947a71b373ac
+plexmediaserver	https://downloads.plex.tv/plex-media-server-new/1.43.6.11212-fa660d0cd/debian/plexmediaserver_1.43.6.11212-fa660d0cd_amd64.deb	bffcc665d3f9d341ab7b46110f26670c56d1bcdf28036a70d1e84c331fe1db65

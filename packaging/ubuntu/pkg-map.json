@@ -1,4 +1,7 @@
 {
+  "7zip": [
+    "7zip"
+  ],
   "adwaita-cursors": [
     "adwaita-icon-theme"
   ],
@@ -7,6 +10,9 @@
   ],
   "alsa-utils": [
     "alsa-utils"
+  ],
+  "android-tools": [
+    "adb"
   ],
   "aquamarine": [
     "aquamarine"
@@ -22,6 +28,9 @@
   ],
   "bat": [
     "bat"
+  ],
+  "bind": [
+    "bind9-dnsutils"
   ],
   "blender": [
     "blender"
@@ -43,6 +52,9 @@
   ],
   "btop": [
     "btop"
+  ],
+  "cava": [
+    "cava"
   ],
   "chromium": [
     "chromium-browser"
@@ -157,6 +169,12 @@
   "git": [
     "git"
   ],
+  "gliff": [
+    "gliff"
+  ],
+  "glslang": [
+    "glslang-tools"
+  ],
   "gnome-disk-utility": [
     "gnome-disk-utility"
   ],
@@ -165,6 +183,12 @@
   ],
   "gnome-themes-extra": [
     "gnome-themes-extra"
+  ],
+  "gnu-netcat": [
+    "netcat-openbsd"
+  ],
+  "go": [
+    "golang-go"
   ],
   "greetd": null,
   "grim": [
@@ -181,6 +205,9 @@
   ],
   "gvfs-smb": [
     "gvfs-backends"
+  ],
+  "hey-cli": [
+    "hey-cli"
   ],
   "hype": [
     "hype"
@@ -227,8 +254,14 @@
   "inxi": [
     "inxi"
   ],
+  "iproute2": [
+    "iproute2"
+  ],
   "jq": [
     "jq"
+  ],
+  "kdeconnect": [
+    "kdeconnect"
   ],
   "kernel-modules-hook": null,
   "kitty": [
@@ -241,6 +274,12 @@
   "less": [
     "less"
   ],
+  "libimobiledevice": [
+    "libimobiledevice-utils"
+  ],
+  "libnotify": [
+    "libnotify-bin"
+  ],
   "libreoffice-fresh": [
     "libreoffice"
   ],
@@ -250,8 +289,14 @@
   "libvips": [
     "libvips42t64"
   ],
+  "libwebp": [
+    "webp"
+  ],
   "libyaml": [
     "libyaml-0-2"
+  ],
+  "lm_sensors": [
+    "lm-sensors"
   ],
   "lua51": [
     "lua5.1"
@@ -273,6 +318,9 @@
   ],
   "networkmanager": [
     "network-manager"
+  ],
+  "ninja": [
+    "ninja-build"
   ],
   "nodejs": [
     "nodejs"
@@ -329,8 +377,17 @@
   "omawrite": [
     "omawrite"
   ],
+  "openbsd-netcat": [
+    "netcat-openbsd"
+  ],
+  "openssh": [
+    "openssh-client"
+  ],
   "owe": [
     "owe"
+  ],
+  "p7zip": [
+    "7zip"
   ],
   "pacman-contrib": null,
   "pamixer": [
@@ -338,6 +395,12 @@
   ],
   "papers": [
     "papers"
+  ],
+  "plex-media-server": [
+    "plexmediaserver"
+  ],
+  "plex-media-server-plexpass": [
+    "plexmediaserver"
   ],
   "plocate": [
     "plocate"
@@ -352,19 +415,40 @@
   "power-profiles-daemon": [
     "power-profiles-daemon"
   ],
+  "python-dbus": [
+    "python3-dbus"
+  ],
   "python-gobject": [
     "python3-gi"
+  ],
+  "python-numpy": [
+    "python3-numpy"
+  ],
+  "python-pillow": [
+    "python3-pil"
+  ],
+  "python-pip": [
+    "python3-pip"
   ],
   "python-poetry-core": [
     "python3-poetry-core"
   ],
+  "python-requests": [
+    "python3-requests"
+  ],
   "qrencode": [
     "qrencode"
+  ],
+  "qt6-5compat": [
+    "qml6-module-qt5compat-graphicaleffects"
   ],
   "qt6-base": [
     "libqt6core6t64",
     "libqt6gui6",
     "libqt6widgets6"
+  ],
+  "qt6-charts": [
+    "qml6-module-qtcharts"
   ],
   "qt6-declarative": [
     "libqt6qml6",
@@ -383,15 +467,50 @@
   "qt6-imageformats": [
     "qt6-image-formats-plugins"
   ],
+  "qt6-location": [
+    "qml6-module-qtlocation"
+  ],
   "qt6-multimedia": [
     "libqt6multimedia6",
     "qml6-module-qtmultimedia"
+  ],
+  "qt6-positioning": [
+    "qml6-module-qtpositioning"
+  ],
+  "qt6-quick3d": [
+    "qml6-module-qtquick3d",
+    "qml6-module-qtquick3d-assetutils",
+    "qml6-module-qtquick3d-effects",
+    "qml6-module-qtquick3d-helpers",
+    "qml6-module-qtquick3d-particles3d"
+  ],
+  "qt6-quicktimeline": [
+    "qml6-module-qtquick-timeline",
+    "qml6-module-qtquick-timeline-blendtrees"
+  ],
+  "qt6-sensors": [
+    "qml6-module-qtsensors"
+  ],
+  "qt6-shadertools": [
+    "qt6-shadertools-dev"
+  ],
+  "qt6-speech": [
+    "qml6-module-qttexttospeech"
   ],
   "qt6-svg": [
     "libqt6svg6"
   ],
   "qt6-wayland": [
     "qt6-wayland"
+  ],
+  "qt6-webchannel": [
+    "qml6-module-qtwebchannel"
+  ],
+  "qt6-webengine": [
+    "qml6-module-qtwebengine"
+  ],
+  "qt6-websockets": [
+    "qml6-module-qtwebsockets"
   ],
   "qtengine": [
     "qtengine"
@@ -408,8 +527,14 @@
   "ruby": [
     "ruby"
   ],
+  "rust": [
+    "cargo"
+  ],
   "seatd": [
     "seatd"
+  ],
+  "shaderc": [
+    "glslc"
   ],
   "slurp": [
     "slurp"
@@ -477,8 +602,20 @@
   "vlc": [
     "vlc"
   ],
+  "vulkan-headers": [
+    "libvulkan-dev"
+  ],
+  "vulkan-icd-loader": [
+    "libvulkan1"
+  ],
+  "vulkan-tools": [
+    "vulkan-tools"
+  ],
   "whois": [
     "whois"
+  ],
+  "wireguard-tools": [
+    "wireguard-tools"
   ],
   "wireless-regdb": [
     "wireless-regdb"

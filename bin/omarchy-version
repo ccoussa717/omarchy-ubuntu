@@ -17,13 +17,15 @@ if [[ $omarchy_path != "/usr/share/omarchy" ]]; then
   exit 0
 fi
 
-if ! command -v pacman &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]]; then
   if [[ -r "$omarchy_path/VERSION" ]]; then
-    cat "$omarchy_path/VERSION"
+    # Omarchy's own version comes first: plugins read it to check compatibility.
+    upstream=$(cat "$omarchy_path/packaging/ubuntu/UPSTREAM" 2>/dev/null || true)
+    echo "${upstream#v} (Ubuntu port $(<"$omarchy_path/VERSION"))"
     exit 0
   fi
   hash=$(git -C "$omarchy_path" rev-parse --short HEAD 2>/dev/null || true)
-  echo "4.6.1-ubuntu${hash:+ ($hash)}"
+  echo "ubuntu${hash:+ ($hash)}"
   exit 0
 fi
 

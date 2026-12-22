@@ -4,7 +4,7 @@
 # omarchy:args=<packages...>
 # omarchy:requires-sudo=true
 
-if ! command -v pacman &>/dev/null && command -v apt-get &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-get &>/dev/null; then
   mapfile -t mapped < <(omarchy-pkg-ubuntu-map "$@" | awk "!seen[\$0]++")
   installed=()
   for pkg in "${mapped[@]}"; do

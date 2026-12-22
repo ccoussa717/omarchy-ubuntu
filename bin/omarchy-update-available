@@ -4,6 +4,10 @@
 
 set -euo pipefail
 
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]]; then
+  exec omarchy-update-ubuntu --check
+fi
+
 updates=()
 
 if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then

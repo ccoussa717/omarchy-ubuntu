@@ -14,9 +14,9 @@ JOBS="${JOBS:-$(nproc)}"
 mkdir -p "$OUT_DIR" "$CACHE_DIR" "$BUILD_ROOT"
 
 name="quickshell"
-ver="0.3.2.r7.g2b4501a"
-commit="2b4501a282689792b62e94f3fb30d8f512324fe6"
-deb_ver="${ver}-18ubuntu1~omarchy1"
+ver="$(pkg_ver quickshell)"
+commit="$(pkg_field quickshell 4)"
+deb_ver="${ver}-$(pkg_rev quickshell)"
 deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
 
 if [[ -f "$deb_file" ]]; then

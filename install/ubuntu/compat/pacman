@@ -1,0 +1,193 @@
+#!/bin/bash
+# Omarchy Ubuntu: pacman-to-apt translator (installed as /usr/local/bin/pacman).
+#
+# Community Omarchy plugins check for and install their dependencies with
+# pacman. This answers the handful of forms they use with dpkg and apt, after
+# translating Arch package names through pkg-map.tsv. It is not a package
+# manager: anything it does not understand is refused rather than guessed at.
+
+set -uo pipefail
+
+export OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+MAP="$OMARCHY_PATH/bin/omarchy-pkg-ubuntu-map"
+SNAPSHOT="$OMARCHY_PATH/bin/omarchy-pkg-ubuntu-snapshot"
+INSTALL="$OMARCHY_PATH/bin/omarchy-ubuntu-apt-install"
+
+die() { echo "error: $*" >&2; exit 1; }
+unsupported() { die "'pacman $ORIGINAL' has no Ubuntu equivalent here; use apt instead"; }
+
+as_root() {
+  if (( EUID == 0 )); then "$@"; else sudo "$@"; fi
+}
+
+# Arch package names may carry a repo prefix (extra/foo) or a version (foo>=1).
+bare_name() {
+  local name="${1##*/}"
+  printf '%s\n' "${name%%[<>=]*}"
+}
+
+map_names() {
+  "$MAP" "$@" | awk 'NF && !seen[$0]++'
+}
+
+deb_version() {
+  dpkg-query -W -f='${db:Status-Status}\t${Version}\n' -- "$1" 2>/dev/null |
+    awk -F'\t' '$1 == "installed" { print $2; found = 1; exit } END { exit !found }'
+}
+
+# Prints the version of an Arch-named package when all it maps to is installed.
+# A package mapped to nothing (SKIP) has no counterpart, so it is never present.
+installed_version() {
+  local -a debs
+  local deb version first=""
+  mapfile -t debs < <(map_names "$1")
+  (( ${#debs[@]} )) || return 1
+  for deb in "${debs[@]}"; do
+    version=$(deb_version "$deb") || return 1
+    [[ -n $first ]] || first=$version
+  done
+  # Callers compare against Arch versions: drop the epoch and Ubuntu suffixes.
+  first=${first#*:}
+  printf '%s\n' "${first%%ubuntu*}"
+}
+
+ORIGINAL="$*"
+op="" flags="" quiet=0
+args=()
+while (( $# )); do
+  case $1 in
+    --) shift; args+=("$@"); break ;;
+    --noconfirm | --needed | --asdeps | --asexplicit | --noprogressbar | --quiet) [[ $1 != --quiet ]] || quiet=1 ;;
+    --color) shift ;;
+    --color=*) ;;
+    --query) op=Q ;;
+    --sync) op=S ;;
+    --remove) op=R ;;
+    --deptest) op=T ;;
+    --version | -V) echo "Omarchy Ubuntu pacman translator (apt)"; exit 0 ;;
+    --*) unsupported ;;
+    -[QSRTUDF]*) [[ -z $op ]] || unsupported; op=${1:1:1}; flags+=${1:2} ;;
+    -*) flags+=${1:1} ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+[[ $flags != *q* ]] || { quiet=1; flags=${flags//q/}; }
+
+query() {
+  local name version status=0 pkg
+  case $flags in
+    "" | e | n)
+      if (( ${#args[@]} == 0 )); then
+        if (( quiet )); then
+          if [[ $flags == *e* ]]; then apt-mark showmanual; else "$SNAPSHOT" | sort -u; fi
+        else
+          dpkg-query -W -f='${db:Status-Status} ${Package} ${Version}\n' | sed -n 's/^installed //p'
+        fi
+        return
+      fi
+      for pkg in "${args[@]}"; do
+        name=$(bare_name "$pkg")
+        if version=$(installed_version "$name"); then
+          if (( quiet )); then echo "$name"; else echo "$name $version"; fi
+        else
+          echo "error: package '$name' was not found" >&2
+          status=1
+        fi
+      done
+      return $status ;;
+    i)
+      (( ${#args[@]} )) || unsupported
+      for pkg in "${args[@]}"; do
+        name=$(bare_name "$pkg")
+        if version=$(installed_version "$name"); then
+          printf 'Name            : %s\nVersion         : %s\nProvides        : None\n\n' "$name" "$version"
+        else
+          echo "error: package '$name' was not found" >&2
+          status=1
+        fi
+      done
+      return $status ;;
+    o)
+      for pkg in "${args[@]}"; do
+        [[ $pkg == /* ]] || pkg=$(command -v -- "$pkg" || echo "$pkg")
+        # On merged-/usr systems dpkg may know the file by its unmerged path.
+        name=$(dpkg-query -S -- "$pkg" 2>/dev/null || dpkg-query -S -- "${pkg#/usr}" 2>/dev/null) ||
+          { echo "error: No package owns $pkg" >&2; status=1; continue; }
+        name=${name%%:*}
+        if (( quiet )); then echo "$name"; else echo "$pkg is owned by $name $(deb_version "$name")"; fi
+      done
+      return $status ;;
+    l)
+      for pkg in "${args[@]}"; do
+        name=$(bare_name "$pkg")
+        while IFS= read -r deb; do
+          dpkg-query -L -- "$deb" 2>/dev/null | { if (( quiet )); then cat; else sed "s/^/$name /"; fi; }
+        done < <(map_names "$name")
+      done ;;
+    # Foreign (AUR), orphaned and outdated packages: nothing to report here.
+    *m* | *t* | *u*) return 1 ;;
+    *) unsupported ;;
+  esac
+}
+
+sync_op() {
+  local -a names=() debs missing
+  local pkg
+  for pkg in "${args[@]}"; do names+=("$(bare_name "$pkg")"); done
+  case ${flags//[yu]/} in
+    "") ;;
+    s) (( ${#names[@]} )) || unsupported; exec apt-cache search -- "${names[@]}" ;;
+    i | p)
+      (( ${#names[@]} )) || unsupported
+      mapfile -t debs < <(map_names "${names[@]}")
+      (( ${#debs[@]} )) || die "target not found: ${names[*]}"
+      mapfile -t missing < <("$INSTALL" --unavailable "${debs[@]}")
+      (( ${#missing[@]} == 0 )) || die "target not found: ${missing[*]}"
+      if [[ $flags == *i* ]]; then exec apt-cache show --no-all-versions -- "${debs[@]}"; fi
+      printf '%s\n' "${debs[@]}"
+      return ;;
+    *) unsupported ;;
+  esac
+
+  if [[ $flags == *y* ]]; then as_root apt-get update || return 1; fi
+  if [[ $flags == *u* ]]; then as_root env DEBIAN_FRONTEND=noninteractive apt-get upgrade -y || return 1; fi
+  if (( ${#names[@]} == 0 )); then
+    [[ -n $flags ]] || die "no targets specified"
+    return 0
+  fi
+
+  mapfile -t debs < <(map_names "${names[@]}")
+  (( ${#debs[@]} )) || { echo "Nothing to do: Ubuntu needs no counterpart for ${names[*]}"; return 0; }
+  "$INSTALL" "${debs[@]}"
+}
+
+# pacman refuses to remove what others depend on; apt would take them along.
+remove_op() {
+  local -a names=() debs=() extra
+  local pkg deb
+  (( ${#args[@]} )) || die "no targets specified"
+  [[ $flags != *c* ]] || unsupported
+  for pkg in "${args[@]}"; do names+=("$(bare_name "$pkg")"); done
+  while IFS= read -r deb; do
+    deb_version "$deb" >/dev/null && debs+=("$deb")
+  done < <(map_names "${names[@]}")
+  (( ${#debs[@]} )) || die "target not found: ${names[*]}"
+  mapfile -t extra < <(apt-get remove -s -- "${debs[@]}" 2>/dev/null | awk '$1 == "Remv" { print $2 }' |
+    grep -Fxv -f <(printf '%s\n' "${debs[@]}"))
+  (( ${#extra[@]} == 0 )) || die "removing ${debs[*]} would break: ${extra[*]}"
+  as_root env DEBIAN_FRONTEND=noninteractive apt-get remove -y -- "${debs[@]}"
+}
+
+case $op in
+  Q) query ;;
+  S) sync_op ;;
+  R) remove_op ;;
+  T)
+    status=0
+    for pkg in "${args[@]}"; do
+      installed_version "$(bare_name "$pkg")" >/dev/null || { echo "$pkg"; status=127; }
+    done
+    exit $status ;;
+  *) unsupported ;;
+esac

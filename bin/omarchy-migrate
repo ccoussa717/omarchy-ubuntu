@@ -31,6 +31,9 @@ done
 OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
 STATE_DIR="${OMARCHY_MIGRATION_STATE:-$HOME/.local/state/omarchy/migrations}"
 MIGRATIONS_DIR="$OMARCHY_PATH/migrations"
+# Upstream migrations edit Arch system files. The Ubuntu port ships only the
+# ones reviewed for it, in a directory of its own.
+[[ ! -d $OMARCHY_PATH/migrations-ubuntu ]] || MIGRATIONS_DIR="$OMARCHY_PATH/migrations-ubuntu"
 
 migration_entries() {
   [[ -d $MIGRATIONS_DIR ]] || return 0

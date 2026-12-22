@@ -546,7 +546,7 @@ function guardPackageSnapshot() {
 
   return '__omarchy_pkg_cache=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/omarchy-menu-packages}\n'
     + '__omarchy_pkg_names=()\n'
-    + 'if ! command -v pacman &>/dev/null && command -v dpkg-query &>/dev/null; then\n'
+    + 'if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then\n'
     + '  __omarchy_pkg_stamp=$(stat -c "dpkg:%d:%i:%.9Y:%.9Z" -- /var/lib/dpkg/status 2>/dev/null) || __omarchy_pkg_stamp=""\n'
     + '  if [[ -n $__omarchy_pkg_cache && -n $__omarchy_pkg_stamp ]] && { IFS= read -r __omarchy_pkg_line && [[ $__omarchy_pkg_line == "$__omarchy_pkg_stamp" ]] && mapfile -t __omarchy_pkg_names; } 2>/dev/null <"$__omarchy_pkg_cache"; then :\n'
     + '  else\n'

@@ -8,6 +8,10 @@
 
 set -e
 
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]]; then
+  exec omarchy-update-ubuntu "$@"
+fi
+
 update_stay_awake_stopped=0
 sudo_keepalive_pid=""
 sudo_keepalive_dir=""

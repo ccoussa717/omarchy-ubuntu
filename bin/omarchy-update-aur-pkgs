@@ -7,7 +7,7 @@
 # compile with mise's toolchain and every Go PKGBUILD fails with
 # "compile: version ... does not match go tool version". With both unset,
 # whichever go is on PATH uses its own root.
-if ! command -v pacman &>/dev/null && command -v dpkg-query &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
   echo "Omarchy Ubuntu: skipping Arch-only boot/pacman operation (Ubuntu manages bootloaders and disk encryption is never enabled by default)."
   exit 0
 fi

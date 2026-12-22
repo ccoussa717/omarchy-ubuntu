@@ -24,7 +24,7 @@ build_omacom_qt_app() {
   local icon_rel="$6"
   local desktop_rel="$7"
   local extra_license="${8:-}"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local deb_ver="${ver}-$(pkg_rev "$name")"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
 
   if [[ -f "$deb_file" ]]; then
@@ -54,18 +54,18 @@ build_omacom_qt_app() {
   rm -rf "$work"
 }
 
-# 1. HYPE 0.7.1 (slide decks)
-build_omacom_qt_app "hype" "0.7.1" \
-  "https://github.com/omacom/hype/archive/refs/tags/v0.7.1.tar.gz" \
+# 1. HYPE (slide decks)
+build_omacom_qt_app "hype" "$(pkg_ver hype)" \
+  "https://github.com/omacom/hype/archive/refs/tags/v$(pkg_ver hype).tar.gz" \
   "Simple Markdown presentations with a visual slide editor" \
   "ffmpeg, hicolor-icon-theme, libqt6core6t64, libqt6qml6, libqt6quick6, libqt6multimedia6, libqt6svg6, libqt6waylandclient6, libsource-highlight4t64, libwebp7, zlib1g, xdg-desktop-portal" \
   "pkgbuild/hype.svg" "pkgbuild/hype.desktop"
 
-# 2. MONOLOGUE 0.4.1 (webcam recording) - needs TurboJPEG 3 API (Ubuntu 26.04 ships 2.1.5)
+# 2. MONOLOGUE (webcam recording) - needs TurboJPEG 3 API (Ubuntu 26.04 ships 2.1.5)
 build_monologue() {
   local name="monologue"
-  local ver="0.4.1"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local ver="$(pkg_ver monologue)"
+  local deb_ver="${ver}-$(pkg_rev monologue)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -88,15 +88,15 @@ build_monologue() {
     rm -rf "$tj_work"
   fi
 
-  PKG_CONFIG_PATH="$tj_prefix/lib/pkgconfig:${PKG_CONFIG_PATH:-}"   build_omacom_qt_app "monologue" "0.4.1"     "https://github.com/omacom/monologue/archive/refs/tags/v0.4.1.tar.gz"     "Simple, theme-synced webcam recorder for Omarchy"     "ffmpeg, hicolor-icon-theme, libpulse0, libqt6core6t64, libqt6qml6, libqt6quick6, libqt6multimedia6, libqt6svg6, libqt6waylandclient6, xdg-desktop-portal"     "pkgbuild/monologue.svg" "pkgbuild/monologue.desktop"
+  PKG_CONFIG_PATH="$tj_prefix/lib/pkgconfig:${PKG_CONFIG_PATH:-}"   build_omacom_qt_app "monologue" "$(pkg_ver monologue)"     "https://github.com/omacom/monologue/archive/refs/tags/v$(pkg_ver monologue).tar.gz"     "Simple, theme-synced webcam recorder for Omarchy"     "ffmpeg, hicolor-icon-theme, libpulse0, libqt6core6t64, libqt6qml6, libqt6quick6, libqt6multimedia6, libqt6svg6, libqt6waylandclient6, xdg-desktop-portal"     "pkgbuild/monologue.svg" "pkgbuild/monologue.desktop"
 }
 build_monologue
 
-# 3. DISKTREE 0.11.0 (disk utilities - prebuilt binary tarball)
+# 3. DISKTREE (disk utilities - prebuilt binary tarball)
 build_disktree() {
   local name="disktree"
-  local ver="0.11.0"
-  local deb_ver="${ver}-3ubuntu1~omarchy1"
+  local ver="$(pkg_ver disktree)"
+  local deb_ver="${ver}-$(pkg_rev disktree)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -131,32 +131,32 @@ build_disktree() {
 }
 build_disktree
 
-# 4. OMAWRITE 0.7.9
-build_omacom_qt_app "omawrite" "0.7.9" \
-  "https://github.com/omacom/omawrite/archive/refs/tags/v0.7.9.tar.gz" \
+# 4. OMAWRITE
+build_omacom_qt_app "omawrite" "$(pkg_ver omawrite)" \
+  "https://github.com/omacom/omawrite/archive/refs/tags/v$(pkg_ver omawrite).tar.gz" \
   "Dead-simple Markdown writing app built with Qt Quick" \
   "hicolor-icon-theme, libqt6core6t64, libqt6qml6, libqt6quick6, libqt6waylandclient6, xdg-desktop-portal" \
   "pkgbuild/omawrite.svg" "pkgbuild/omawrite.desktop" "fonts/OFL.txt"
 
-# 5. OMAVIEW 0.1.2
-build_omacom_qt_app "omaview" "0.1.2" \
-  "https://github.com/omacom/omaview/archive/refs/tags/v0.1.2.tar.gz" \
+# 5. OMAVIEW
+build_omacom_qt_app "omaview" "$(pkg_ver omaview)" \
+  "https://github.com/omacom/omaview/archive/refs/tags/v$(pkg_ver omaview).tar.gz" \
   "Omarchy picture viewer and media player" \
   "ffmpeg, hicolor-icon-theme, libqt6core6t64, libqt6qml6, libqt6quick6, libqt6multimedia6, libqt6svg6, libqt6waylandclient6, wl-clipboard, xdg-desktop-portal" \
   "share/omaview.svg" "share/omaview.desktop"
 
-# 6. OMACALC 0.4.2
-build_omacom_qt_app "omacalc" "0.4.2" \
-  "https://github.com/omacom-io/omacalc/archive/refs/tags/v0.4.2.tar.gz" \
+# 6. OMACALC
+build_omacom_qt_app "omacalc" "$(pkg_ver omacalc)" \
+  "https://github.com/omacom-io/omacalc/archive/refs/tags/v$(pkg_ver omacalc).tar.gz" \
   "Dead-simple calculator built with Qt Quick" \
   "hicolor-icon-theme, libqt6core6t64, libqt6qml6, libqt6quick6, libqt6waylandclient6, xdg-desktop-portal" \
   "pkgbuild/omacalc.svg" "pkgbuild/omacalc.desktop" "fonts/OFL.txt"
 
-# 7. OMASNAP 1.27.0
+# 7. OMASNAP
 build_omasnap() {
   local name="omasnap"
-  local ver="1.27.0"
-  local deb_ver="${ver}-3ubuntu1~omarchy1"
+  local ver="$(pkg_ver omasnap)"
+  local deb_ver="${ver}-$(pkg_rev omasnap)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -186,11 +186,11 @@ build_omasnap() {
 }
 build_omasnap
 
-# 8. OWE 0.2.21 (Wallpaper Engine)
+# 8. OWE (Wallpaper Engine)
 build_owe() {
   local name="owe"
-  local ver="0.2.21"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local ver="$(pkg_ver owe)"
+  local deb_ver="${ver}-$(pkg_rev owe)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -223,11 +223,11 @@ build_owe() {
 }
 build_owe
 
-# 9. QTENGINE 0.2.4 (Qt6 platform theme)
+# 9. QTENGINE (Qt6 platform theme)
 build_qtengine() {
   local name="qtengine"
-  local ver="0.2.4"
-  local deb_ver="${ver}-12ubuntu1~omarchy1"
+  local ver="$(pkg_ver qtengine)"
+  local deb_ver="${ver}-$(pkg_rev qtengine)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -264,11 +264,11 @@ build_qtengine() {
 }
 build_qtengine
 
-# 10. TTFX 0.5.1 (Rust)
+# 10. TTFX (Rust)
 build_ttfx() {
   local name="ttfx"
-  local ver="0.5.1"
-  local deb_ver="${ver}-2ubuntu1~omarchy1"
+  local ver="$(pkg_ver ttfx)"
+  local deb_ver="${ver}-$(pkg_rev ttfx)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -299,11 +299,11 @@ build_ttfx() {
 }
 build_ttfx
 
-# 11. OMARCHY-SCREENSAVER 1.3.1 (Rust)
+# 11. OMARCHY-SCREENSAVER (Rust)
 build_screensaver() {
   local name="omarchy-screensaver"
-  local ver="1.3.1"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local ver="$(pkg_ver omarchy-screensaver)"
+  local deb_ver="${ver}-$(pkg_rev omarchy-screensaver)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -331,11 +331,11 @@ build_screensaver() {
 }
 build_screensaver
 
-# 12. OMARCHY-LOCAL-AI 0.25.0 (arch=all)
+# 12. OMARCHY-LOCAL-AI (arch=all)
 build_local_ai() {
   local name="omarchy-local-ai"
-  local ver="0.25.0"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local ver="$(pkg_ver omarchy-local-ai)"
+  local deb_ver="${ver}-$(pkg_rev omarchy-local-ai)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_all.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -372,7 +372,7 @@ build_theme_media() {
   local ver="$2"
   local subdir="$3"
   local desc="$4"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local deb_ver="${ver}-$(pkg_rev omarchy-local-ai)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_all.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -405,18 +405,18 @@ build_theme_media() {
   rm -rf "$work"
 }
 
-build_theme_media "omarchy-themes-backgrounds" "2026.12.01" "" "Background stills for Omarchy themes"
-build_theme_media "omarchy-themes-intros" "2026.12.03" "intros" "Background intro videos for Omarchy themes"
-build_theme_media "omarchy-themes-loops" "2026.11.30" "loops" "Live background loops for Omarchy themes"
+build_theme_media "omarchy-themes-backgrounds" "$(pkg_ver omarchy-themes-backgrounds)" "" "Background stills for Omarchy themes"
+build_theme_media "omarchy-themes-intros" "$(pkg_ver omarchy-themes-intros)" "intros" "Background intro videos for Omarchy themes"
+build_theme_media "omarchy-themes-loops" "$(pkg_ver omarchy-themes-loops)" "loops" "Live background loops for Omarchy themes"
 
 
 # ---------------------------------------------------------------------------
-# folio 0.8.7 (Omarchy native Qt6 file manager & FileChooser portal)
+# folio (Omarchy native Qt6 file manager & FileChooser portal)
 # ---------------------------------------------------------------------------
 build_folio() {
   local name="folio"
-  local ver="0.8.7"
-  local deb_ver="${ver}-1ubuntu1~omarchy1"
+  local ver="$(pkg_ver folio)"
+  local deb_ver="${ver}-$(pkg_rev folio)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_${ARCH}.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"
@@ -448,12 +448,12 @@ build_folio() {
 build_folio
 
 # ---------------------------------------------------------------------------
-# ttf-jetbrains-mono-nerd-basic 3.5.1 (Nerd Font glyphs for bar, menu & OSD)
+# ttf-jetbrains-mono-nerd-basic (Nerd Font glyphs for bar, menu & OSD)
 # ---------------------------------------------------------------------------
 build_jetbrains_nerd_font() {
   local name="ttf-jetbrains-mono-nerd-basic"
-  local ver="3.5.1"
-  local deb_ver="${ver}-2ubuntu1~omarchy1"
+  local ver="$(pkg_ver ttf-jetbrains-mono-nerd-basic)"
+  local deb_ver="${ver}-$(pkg_rev ttf-jetbrains-mono-nerd-basic)"
   local deb_file="$OUT_DIR/${name}_${deb_ver}_all.deb"
   if [[ -f "$deb_file" ]]; then
     echo "==> Skipping $name ($deb_ver) - already built"

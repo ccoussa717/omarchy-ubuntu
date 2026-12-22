@@ -26,7 +26,7 @@
 # ones. Snapshots taken before the machine switched to systemd-boot have no pin
 # and are not offered; omarchy-boot-switch deletes them when it finishes.
 
-if ! command -v pacman &>/dev/null && command -v dpkg-query &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
   echo "Omarchy Ubuntu: skipping Arch-only boot/pacman operation (Ubuntu manages bootloaders and disk encryption is never enabled by default)."
   exit 0
 fi

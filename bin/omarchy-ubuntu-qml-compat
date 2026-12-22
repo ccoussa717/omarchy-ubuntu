@@ -1,0 +1,59 @@
+#!/bin/bash
+
+# omarchy:summary=Let QML written for newer Qt load on Ubuntu's Qt
+# omarchy:args=<plugin DIR|tree DIR|smudge|clean>
+# omarchy:hidden=true
+
+# Qt 6.10 rejects names such as `final` and `native` that Arch's Qt accepts.
+# Spelled with an escaped first letter (\u0066inal) a name is still the same
+# name, in code, strings and regular expressions alike, but no longer looks like
+# a reserved word. So nothing is renamed and nothing else needs to change.
+#
+# In a plugin this runs as a git filter: files are converted as git writes them
+# and converted back as git reads them, so the checkout stays clean, diffs show
+# the author's code, and `omarchy plugin update` fast-forwards as usual.
+
+set -euo pipefail
+
+convert='
+  BEGIN {
+    $words = join "|", qw(abstract boolean byte char final float goto implements interface
+      long native package private protected public short synchronized throws transient volatile);
+    %plain = map { (sprintf("\\u%04x", ord $_) . substr($_, 1)) => $_ } split /\|/, $words;
+    $escaped = join "|", map { quotemeta } keys %plain;
+  }
+'
+# Import lines name files and modules, which must stay as they are, and comments
+# need no change.
+smudge="$convert"' s/(?<![\\\w\$])($words)(?![\w\$])/sprintf("\\u%04x", ord $1) . substr($1, 1)/ge unless m{^\s*(\.?import\s|//)};'
+clean="$convert"' s/($escaped)(?![\w\$])/$plain{$1}/g;'
+
+case "${1:-}" in
+  smudge) exec perl -pe "$smudge" ;;
+  clean) exec perl -pe "$clean" ;;
+  tree)
+    find "${2:?}" -type f \( -name '*.qml' -o -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -r perl -pi -e "$smudge"
+    ;;
+  plugin)
+    dir=${2:?}
+    # Without its own repository this is the user's own source: leave it alone.
+    [[ -d $dir/.git ]] || exit 0
+    self=$(readlink -f "$0")
+    [[ $(git -C "$dir" config --get filter.omarchy-qml.smudge || true) != "'$self' smudge" ]] || exit 0
+    if [[ -n $(git -C "$dir" status --porcelain --untracked-files=no) ]]; then
+      echo "Not adapting ${dir##*/} to Ubuntu's Qt: it has local changes" >&2
+      exit 0
+    fi
+    git -C "$dir" config filter.omarchy-qml.smudge "'$self' smudge"
+    git -C "$dir" config filter.omarchy-qml.clean "'$self' clean"
+    mkdir -p "$dir/.git/info"
+    printf '%s filter=omarchy-qml\n' '*.qml' '*.js' '*.mjs' >>"$dir/.git/info/attributes"
+    # Without an index, reset writes every file again, now through the filter.
+    rm -f "$dir/.git/index"
+    git -C "$dir" -c core.hooksPath=/dev/null reset --quiet --hard
+    ;;
+  *)
+    echo "Usage: omarchy-ubuntu-qml-compat <plugin DIR|tree DIR|smudge|clean>" >&2
+    exit 1
+    ;;
+esac

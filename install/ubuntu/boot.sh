@@ -9,7 +9,7 @@ REPO_BRANCH="${OMARCHY_UBUNTU_BRANCH:-ubuntu}"
 INSTALL_DIR="${OMARCHY_UBUNTU_DIR:-$HOME/.local/share/omarchy-ubuntu}"
 
 echo "============================================================"
-echo "  Omarchy Quattro (v4.6.1) for Ubuntu 26.04 LTS"
+echo "  Omarchy Quattro for Ubuntu 26.04 LTS"
 echo "============================================================"
 
 # Verify architecture
@@ -43,8 +43,7 @@ fi
 if [[ -d "$INSTALL_DIR/.git" ]]; then
   echo "==> Updating existing checkout at $INSTALL_DIR..."
   git -C "$INSTALL_DIR" fetch origin "$REPO_BRANCH" --depth=1
-  git -C "$INSTALL_DIR" checkout "$REPO_BRANCH"
-  git -C "$INSTALL_DIR" reset --hard "origin/$REPO_BRANCH"
+  git -C "$INSTALL_DIR" checkout --quiet --force -B "$REPO_BRANCH" FETCH_HEAD
 else
   echo "==> Cloning $REPO_URL (branch $REPO_BRANCH) into $INSTALL_DIR..."
   mkdir -p "$(dirname "$INSTALL_DIR")"

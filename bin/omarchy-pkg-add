@@ -11,7 +11,7 @@ if [[ ${OMARCHY_PKG_DEFER:-} == "1" && -n ${OMARCHY_PKG_QUEUE_FILE:-} ]]; then
   exit 0
 fi
 
-if ! command -v pacman &>/dev/null && command -v apt-get &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman) ]] && command -v apt-get &>/dev/null; then
   raw_pkgs=()
   if [[ -n ${OMARCHY_PKG_QUEUE_FILE:-} && -s $OMARCHY_PKG_QUEUE_FILE ]]; then
     while IFS= read -r p; do [[ -n $p ]] && raw_pkgs+=("$p"); done <"$OMARCHY_PKG_QUEUE_FILE"
@@ -20,20 +20,8 @@ if ! command -v pacman &>/dev/null && command -v apt-get &>/dev/null; then
   raw_pkgs+=("$@")
   (( ${#raw_pkgs[@]} == 0 )) && exit 0
 
-  mapfile -t mapped < <(omarchy-pkg-ubuntu-map "${raw_pkgs[@]}" | awk "!seen[\$0]++")
-  missing=()
-  for pkg in "${mapped[@]}"; do
-    [[ -n $pkg ]] || continue
-    status=$(dpkg-query -W -f='${Status}\n' -- "$pkg" 2>/dev/null || true)
-    [[ $status == "install ok installed" ]] || missing+=("$pkg")
-  done
-  (( ${#missing[@]} == 0 )) && exit 0
-
-  if (( EUID == 0 )); then
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}" || exit 1
-  else
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}" || exit 1
-  fi
+  mapfile -t mapped < <(omarchy-pkg-ubuntu-map "${raw_pkgs[@]}" | awk "NF && !seen[\$0]++")
+  (( ${#mapped[@]} == 0 )) || omarchy-ubuntu-apt-install "${mapped[@]}" || exit 1
   exit 0
 fi
 
