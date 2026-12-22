@@ -85,7 +85,7 @@ omarchy update
 
 This updates your Ubuntu packages and installs the newest release of Omarchy for Ubuntu. An update icon appears in the bar when a release is out. Updating never reboots the machine; it tells you when a restart or a new login is needed.
 
-**On 0.1.0, or does Update > Omarchy stop at `Unable to locate package dua-cli`?** Run the one-line installer above once. 0.1.0 cannot update itself; `omarchy update` works from 0.1.1 onward.
+**On 0.1.0, or does Update > Omarchy stop at `Unable to locate package dua-cli`?** Run the one-line installer above once. 0.1.0 cannot update itself; `omarchy update` works from 0.1.1 onward. If you are on 0.1.1 and have installed Arch's `pacman`, run it once too: 0.1.1 will not offer you 0.1.3.
 
 `omarchy version` shows the Omarchy version and the version of this port, for example `4.6.1 (Ubuntu port 0.1.3)`.
 

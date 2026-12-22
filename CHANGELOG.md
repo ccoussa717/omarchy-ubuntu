@@ -9,6 +9,7 @@ Based on Omarchy 4.6.1. There is no 0.1.2.
 
 **On 0.1.0, or does Update > Omarchy stop at `Unable to locate package dua-cli`?**
 Run the one-line installer from the README once. 0.1.0 cannot update itself.
+Do the same if you are on 0.1.1 and have installed Arch's `pacman`.
 
 ### Fixed
 
