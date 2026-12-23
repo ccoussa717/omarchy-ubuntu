@@ -68,6 +68,13 @@ installed() {
 }
 
 if location=$(installed); then
+  if [[ $location == "/usr/bin/$agent" || $location == "/bin/$agent" ]]; then
+    if [[ $mode == "check" ]]; then
+      omarchy-agent-cpu-supported "$agent" 2>/dev/null || exit 1
+    else
+      omarchy-agent-cpu-supported "$agent" || exit 1
+    fi
+  fi
   # The menu offers the package whenever it's missing, so a copy of the user's
   # own explains why nothing happens.
   if [[ $mode == "install" ]] && ! omarchy-pkg-present "$package"; then
@@ -79,6 +86,7 @@ elif [[ $mode == "check" ]]; then
   exit 1
 fi
 
+omarchy-agent-cpu-supported "$agent" || exit 1
 
 ubuntu_install_ai_cli() {
   local agent="$1"

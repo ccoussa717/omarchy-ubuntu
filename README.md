@@ -1,8 +1,8 @@
 # Omarchy for Ubuntu 26.04 LTS
 
-**Version 0.1.3**, based on Omarchy 4.6.1 · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases)
+**Version 0.2.0**, based on Omarchy 4.6.2 · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases)
 
-> **A true 1:1 open-source port of [Omarchy Quattro](https://github.com/omacom/omarchy) (`v4.6.1`) to Ubuntu 26.04 LTS — not a theme skin or partial clone.**
+> **A true 1:1 open-source port of [Omarchy Quattro](https://github.com/omacom/omarchy) (`v4.6.2`) to Ubuntu 26.04 LTS — not a theme skin or partial clone.**
 
 This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland `0.57.2` (Lua)**, **Aquamarine `0.16.0`**, **Quickshell `0.3.2`**, the **3D Theme Carousel** (all 24 themes with stills, intros, and live loops), top menu bar, dock, AI-native workflows, the full `omarchy` CLI (ported to `apt`/`dpkg`), and Omarchy's native companion apps (`folio`, `hype`, `monologue`, `disktree`, `omawrite`, `omaview`, `omacalc`, `omasnap`, and more) — directly to **Ubuntu 26.04 LTS** as **32 prebuilt `.deb` packages**.
 
@@ -85,9 +85,9 @@ omarchy update
 
 This updates your Ubuntu packages and installs the newest release of Omarchy for Ubuntu. An update icon appears in the bar when a release is out. Updating never reboots the machine; it tells you when a restart or a new login is needed.
 
-**On 0.1.0, or does Update > Omarchy stop at `Unable to locate package dua-cli`?** Run the one-line installer above once. 0.1.0 cannot update itself; `omarchy update` works from 0.1.1 onward. If you are on 0.1.1 and have installed Arch's `pacman`, run it once too: 0.1.1 will not offer you 0.1.3.
+**On 0.1.0, or does Update > Omarchy stop at `Unable to locate package dua-cli`?** Run the one-line installer above once. 0.1.0 cannot update itself; `omarchy update` works from 0.1.1 onward. If you are on 0.1.1 and have installed Arch's `pacman`, run it once too: 0.1.1 will not offer you newer versions.
 
-`omarchy version` shows the Omarchy version and the version of this port, for example `4.6.1 (Ubuntu port 0.1.3)`.
+`omarchy version` shows the Omarchy version and the version of this port, for example `4.6.2 (Ubuntu port 0.2.0)`.
 
 ---
 
@@ -128,7 +128,7 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 | `quickshell` | `0.3.2.r7.g2b4501a` | Powers Omarchy's top bar, dock, menu, OSD, notifications & 3D Theme Carousel (Qt 6.10.2) |
 | `omarchy-hyprland-titlebars` | `0.7.4` | Native Omarchy Hyprland titlebar plugin |
 | `xdg-desktop-portal-hyprland` | `1.5.0` | Screenshare & portal backend matched to Hyprland `0.57.2` |
-| `hyprtoolkit`, `hyprpicker`, `hyprsunset`, `hyprutils`, `hyprgraphics`, `hyprlang`, `hyprcursor`, `hyprwire`, `hyprland-protocols`, `hyprwayland-scanner` | Quattro `v4.6.1` | Full matched Hyprland ecosystem libraries & tools |
+| `hyprtoolkit`, `hyprpicker`, `hyprsunset`, `hyprutils`, `hyprgraphics`, `hyprlang`, `hyprcursor`, `hyprwire`, `hyprland-protocols`, `hyprwayland-scanner` | Quattro `v4.6.2` | Full matched Hyprland ecosystem libraries & tools |
 
 ### Native Companion Apps, Fonts & Themes (17 `.deb`s)
 | Package | Version | Purpose |
@@ -137,9 +137,9 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 | **`hype`** | `0.7.1` | Markdown-native slide deck builder & presenter (`hype open`) |
 | **`monologue`** | `0.4.1` | Native webcam & audio recorder |
 | **`disktree`** | `0.11.0` | Fast visual disk-usage treemap utility |
-| **`omawrite`**, **`omaview`**, **`omacalc`**, **`omasnap`** | Quattro `v4.6.1` | Omarchy writer, image viewer, calculator & screenshot suite |
-| **`owe`** (`0.2.21`), **`qtengine`** (`0.2.4`), **`ttfx`** (`0.5.1`) | Quattro `v4.6.1` | Wallpaper engine, Qt theming engine & terminal text effects |
-| **`omarchy-local-ai`** (`0.25.0`), **`omarchy-screensaver`** (`1.3.1`) | Quattro `v4.6.1` | Local AI integration & screensaver |
+| **`omawrite`**, **`omaview`**, **`omacalc`**, **`omasnap`** | Quattro `v4.6.2` | Omarchy writer, image viewer, calculator & screenshot suite |
+| **`owe`** (`0.2.21`), **`qtengine`** (`0.2.4`), **`ttfx`** (`0.5.1`) | Quattro `v4.6.2` | Wallpaper engine, Qt theming engine & terminal text effects |
+| **`omarchy-local-ai`** (`0.25.0`), **`omarchy-screensaver`** (`1.3.1`) | Quattro `v4.6.2` | Local AI integration & screensaver |
 | **`ttf-jetbrains-mono-nerd-basic`** | `3.5.1` | JetBrainsMono Nerd Font glyphs + `omarchy.ttf` + `50-omarchy.conf` |
 | **`omarchy-themes-backgrounds`**, **`omarchy-themes-intros`**, **`omarchy-themes-loops`** | `2026.12` | Complete 24-theme media library (stills, intro videos & live wallpaper loops) |
 
@@ -178,7 +178,7 @@ To also uninstall all 32 Omarchy `.deb` packages:
 
 ## Upstream Omarchy Manual & Credits
 
-This project is an independent Ubuntu port of [**Omarchy**](https://omarchy.org) by DHH and the [omacom/omarchy](https://github.com/omacom/omarchy) contributors (based on `v4.6.1`).
+This project is an independent Ubuntu port of [**Omarchy**](https://omarchy.org) by DHH and the [omacom/omarchy](https://github.com/omacom/omarchy) contributors (based on `v4.6.2`).
 
 The full upstream Omarchy Manual is included in [`manual/`](manual/):
 - [Welcome to Omarchy!](manual/01-welcome-to-omarchy.md)

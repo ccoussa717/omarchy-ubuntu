@@ -101,7 +101,8 @@ check() { OMARCHY_PATH="$test_tmp/omarchy" TEST_LATEST_URL="$1" "$ROOT/bin/omarc
 [[ $(check https://x/releases/tag/v0.1.10) == "omarchy-ubuntu 0.1.1 -> 0.1.10" ]] || fail "a newer release is offered"
 ! check https://x/releases/tag/v0.1.1 >/dev/null || fail "the same release is not an update"
 ! check https://x/releases/tag/v4.6.1-ubuntu >/dev/null || fail "the old numbering is never offered"
-! check https://x/login >/dev/null || fail "an unexpected answer is not an update"
+status=0; check https://x/login >/dev/null || status=$?
+(( status == 2 )) || fail "a failed check is not taken for being up to date" "$status"
 pass "the updater offers only newer releases of the port"
 
 mkdir -p "$test_tmp/omarchy/migrations" "$test_tmp/omarchy/migrations-ubuntu"

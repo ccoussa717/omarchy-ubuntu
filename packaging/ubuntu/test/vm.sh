@@ -25,6 +25,8 @@ run="$WORK/$mode"
 server_port=$((port + 100))
 url="http://10.0.2.2:$server_port/omarchy-ubuntu"
 version="$(git -C "$ROOT" show HEAD:VERSION)"
+upstream="$(git -C "$ROOT" show HEAD:packaging/ubuntu/UPSTREAM)"
+upstream=${upstream#v}
 
 say() { echo "[$mode $(date +%T)] $*"; }
 vm() { ssh -i "$SEED/id_ed25519" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR \
@@ -99,7 +101,7 @@ expect() {
   # shellcheck disable=SC2053
   if [[ $got == $want ]]; then say "ok: $what"; else say "FAIL: $what: wanted '$want', got '${got:0:400}'"; failed=1; fi
 }
-expect "version" "4.6.1 (Ubuntu port $version)" omarchy version
+expect "version" "$upstream (Ubuntu port $version)" omarchy version
 expect "packages match packages.tsv" "" "$(awk -F'\t' '!/^#/ { printf "[[ $(dpkg-query -W -f=\"\\${Version}\" %s) == \"%s-%s\" ]] || echo %s; ", $1, $2, $3, $1 }' "$ROOT/packaging/ubuntu/scripts/packages.tsv")"
 expect "no Omarchy file fails to load" "" "quickshell log -p /usr/share/omarchy/shell --newest 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -E 'file:///usr/share/omarchy.*(Expected token|Unexpected token|not installed|unavailable|not a type)'"
 expect "no migrations left, none from Arch" "" "omarchy-migrate --pending; ls ~/.local/state/omarchy/migrations | grep -vxF -f <(ls /usr/share/omarchy/migrations-ubuntu; cat ~/.migrations-before 2>/dev/null)"
@@ -124,6 +126,10 @@ expect "sshd untouched" "active" systemctl is-active ssh
 [[ $mode != fresh ]] || expect "system bus untouched" "" "dpkg-query -W -f '\${db:Status-Abbrev}' dbus-broker 2>/dev/null | grep ^ii"
 [[ $mode != upgrade ]] || expect "existing plugin adapted" "" "cd ~/.config/omarchy/plugins/nosignal.motion-wallpaper; grep -q 'u0066inal' Panel.qml || echo not adapted; git status --porcelain"
 
+theme="cat ~/.local/state/omarchy/current/theme.name"
+omarchy "omarchy-theme-set gruvbox" >/dev/null 2>&1 || true
+expect "the theme changes" gruvbox "$theme"
+
 if [[ $mode == upgrade ]]; then
   next="${version%.*}.$(( ${version##*.} + 1 ))"
   say "publishing a mock $next and running omarchy update"
@@ -139,8 +145,9 @@ if [[ $mode == upgrade ]]; then
   expect "update offered" "omarchy-ubuntu $version -> $next" omarchy-update-available
   omarchy 'omarchy update -y' >"$run/update.log" 2>&1 ||
     { say "FAIL: omarchy update"; tail -15 "$run/update.log"; failed=1; }
-  expect "updated" "4.6.1 (Ubuntu port $next)" omarchy version
+  expect "updated" "$upstream (Ubuntu port $next)" omarchy version
   expect "up to date after updating" "Omarchy is up to date" omarchy-update-available
+  expect "the theme survives an update" gruvbox "$theme"
   expect "old releases cleaned up" "v$next" "ls ~/.cache/omarchy-ubuntu"
   if grep -q "Downloading prebuilt" "$run/update.log"; then say "FAIL: downloaded packages that were already installed"; failed=1; else say "ok: unchanged packages not downloaded again"; fi
 
@@ -148,7 +155,7 @@ if [[ $mode == upgrade ]]; then
   say "with Arch's own pacman installed"
   vm 'sudo rm -f /usr/local/bin/pacman; sudo apt-get install -y -qq pacman-package-manager >/dev/null 2>&1'
   expect "pacman is the real one" /usr/bin/pacman command -v pacman
-  expect "version" "4.6.1 (Ubuntu port $next)" omarchy version
+  expect "version" "$upstream (Ubuntu port $next)" omarchy version
   expect "up to date" "Omarchy is up to date" omarchy-update-available
   omarchy 'omarchy update -y' >"$run/update-pacman.log" 2>&1 || { say "FAIL: omarchy update with pacman"; tail -15 "$run/update-pacman.log"; failed=1; }
   if grep -qiE "keyring|dua|paccache" "$run/update-pacman.log"; then say "FAIL: took Arch's update path"; failed=1; else say "ok: updates as Ubuntu"; fi
@@ -161,8 +168,14 @@ if [[ -n ${PLUGIN_URLS:-} ]]; then
   vm 'bash plugins.sh' <"$PLUGIN_URLS" 2>&1 | sed "s/^/[$mode] /" || failed=1
 fi
 # This VM logs in again by itself, so look for the session that ended.
+# Ubuntu restarts seatd after library updates.
+vm 'sudo systemctl restart seatd'; sleep 2
+expect "the screen survives a seatd restart" ok "timeout 10 grim /tmp/screen.png && echo ok"
 session=$(vm 'pgrep -o -x Hyprland')
 omarchy omarchy-system logout || true
 if [[ -n $session ]] && wait_for 20 vm "! kill -0 $session"; then say "ok: Log Out ends the session"; else say "FAIL: Log Out does nothing"; failed=1; fi
+# The console logs in again by itself.
+wait_for 90 omarchy "omarchy-plugin-list --json | jq -e length"
+expect "the theme survives a new login" gruvbox "$theme"
 (( failed )) && say "FAILED" || say "PASSED"
 exit $failed

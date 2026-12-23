@@ -9,6 +9,9 @@ export XDG_SESSION_DESKTOP="Hyprland"
 export XDG_SESSION_TYPE="wayland"
 export QT_QPA_PLATFORM="wayland;xcb"
 export QT_QPA_PLATFORMTHEME="qtengine"
+# In the video group the session would go through seatd, and Ubuntu restarts that
+# after some updates, which freezes the screen. It never restarts logind.
+export LIBSEAT_BACKEND=logind
 
 # Pick config path without clobbering another Hyprland desktop (e.g., Noctalia using hyprland.conf)
 HYPR_CFG="$HOME/.config/hypr/hyprland.lua"
@@ -30,8 +33,7 @@ elif [[ ! -f "$HYPR_CFG" ]]; then
 fi
 
 # Ensure user has an initial Omarchy theme applied before shell startup
-if [[ ! -e "$HOME/.config/omarchy/current/theme" ]]; then
-  mkdir -p "$HOME/.config/omarchy/current"
+if [[ ! -e "$HOME/.local/state/omarchy/current/theme" ]]; then
   "$OMARCHY_PATH/bin/omarchy-theme-set" "tokyo-night" 2>/dev/null || true
 fi
 

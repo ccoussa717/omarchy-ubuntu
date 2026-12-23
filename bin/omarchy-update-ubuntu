@@ -30,7 +30,8 @@ latest_version() {
 is_newer() { dpkg --compare-versions "$1" gt "$installed"; }
 
 if [[ ${1:-} == "--check" ]]; then
-  latest=$(latest_version) || { echo "Could not check for Omarchy Ubuntu updates" >&2; exit 1; }
+  # The bar reads 1 as up to date and 2 as a check that failed.
+  latest=$(latest_version) || { echo "Could not check for Omarchy Ubuntu updates" >&2; exit 2; }
   if is_newer "$latest"; then
     echo "omarchy-ubuntu $installed -> $latest"
     exit 0

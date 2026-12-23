@@ -149,7 +149,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "
   libvulkan1 libwayland-client0 libwayland-egl1 libwayland-server0 libwebp7 \
   libxcb-composite0 libxcb-errors0 libxcb-res0 libxkbcommon-tools libxkbcommon-x11-0 libxkbcommon0 libzip5 mesa-vulkan-drivers \
   neovim pamixer pipewire pipewire-alsa pipewire-pulse plocate polkitd \
-  power-profiles-daemon python-is-python3 python3 python3-gi qml6-module-qt-labs-folderlistmodel \
+  power-profiles-daemon pulseaudio-utils python-is-python3 python3 python3-gi qml6-module-qt-labs-folderlistmodel \
   qml6-module-qt-labs-platform qml6-module-qt5compat-graphicaleffects \
   qml6-module-qtmultimedia qml6-module-qtqml-workerscript qml6-module-qtquick \
   qml6-module-qtquick-controls qml6-module-qtquick-dialogs \
@@ -261,7 +261,7 @@ sudo -u "$TARGET_USER" bash -c "
     done
   fi
 
-  mkdir -p \"\$HOME/.config/omarchy/current\" \"\$HOME/.config/qtengine\"
+  mkdir -p \"\$HOME/.config/omarchy\" \"\$HOME/.config/qtengine\"
 
   # Never clobber an existing non-Omarchy Hyprland config (e.g. Noctalia using hyprland.conf)
   if [[ -f \"\$HOME/.config/hypr/hyprland.conf\" && ! -f \"\$HOME/.config/hypr/hyprland.lua\" ]]; then
@@ -288,7 +288,7 @@ sudo -u "$TARGET_USER" bash -c "
   if (( ! $FRESH_INSTALL )); then /usr/share/omarchy/bin/omarchy-migrate; fi
 
   # Apply initial Omarchy theme
-  if [[ ! -e \"\$HOME/.config/omarchy/current/theme\" ]]; then
+  if [[ ! -e \"\$HOME/.local/state/omarchy/current/theme\" ]]; then
     /usr/share/omarchy/bin/omarchy-theme-set tokyo-night || true
   fi
 "

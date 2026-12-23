@@ -3,6 +3,44 @@
 Omarchy for Ubuntu has its own version numbers. Each entry names the
 [Omarchy release](https://github.com/omacom/omarchy/releases) it is built on.
 
+## 0.2.0 (unreleased)
+
+Based on Omarchy 4.6.2.
+
+Omarchy 4.6.2 is a patch release, mostly fixes. Its
+[release notes](https://github.com/omacom/omarchy/releases/tag/v4.6.2) list them
+all; much of it is for Arch's kernel, boot and specific laptops, and does not
+apply here. These are the parts you may notice on Ubuntu:
+
+### Changed
+
+- The bar checks for updates once, not once per monitor. A check that fails, for
+  example offline, no longer counts as being up to date.
+- The audio panel names the port in use, such as headphones or line out. This
+  needs `pulseaudio-utils`, which is now installed.
+- Wi-Fi sign-in pages open in their own browser window, also when more than one
+  network is connected. Tailscale DNS pauses until you are signed in.
+- The menu and the app grid in the dock no longer open over each other, and
+  closing all windows also closes open panels.
+- Touch and pen scroll the app launcher.
+
+### Fixed
+
+- Your theme stays. Every login and every update put Tokyo Night back.
+- Installing Ubuntu updates no longer freezes the screen for users in the `video`
+  group, when the update restarts `seatd`. This takes effect at your next login. If
+  it happens while you update to this version, let the update finish and restart.
+- The power key no longer opens the system menu behind the lock screen.
+- Minimizing a window leaves the pointer where it is.
+- Notification buttons stay in place while you reach for them.
+- The theme picker in the terminal applies the theme you pick, and removing the
+  theme in use switches to another one first.
+- Restarting the shell works over SSH and when the shell has frozen.
+- A terminal or editor that fails to install no longer becomes the default.
+- Commands explain what is wrong with their arguments, and `--help` works on more
+  of them.
+- Coding agents that need a newer processor say so, instead of crashing.
+
 ## 0.1.3 (2026-12-22)
 
 Based on Omarchy 4.6.1. There is no 0.1.2.
